@@ -16,11 +16,15 @@
     const redirect = ['en', 'ru'].includes(requested) && requested !== document.documentElement.lang;
     const key = 'jimmy:redirect-source';
     try {
-      if (redirect) sessionStorage.setItem(key, source);
-      else {
-        const prior = sessionStorage.getItem(key);
+      if (redirect) {
+        const target = requested === 'en' ? '/en.html' : '/';
+        sessionStorage.setItem(key, `${source}|${target}|${Date.now()}`);
+      } else {
+        const [prior, target, started] = (sessionStorage.getItem(key) || '').split('|');
         sessionStorage.removeItem(key);
-        if (source === 'site' && ['direct', 'github', 'other'].includes(prior)) source = prior;
+        const age = Date.now() - Number(started);
+        if (source === 'site' && target === location.pathname && age >= 0 && age < 30000 &&
+            ['direct', 'github', 'other'].includes(prior)) source = prior;
       }
     } catch (error) {
       if (!['SecurityError', 'QuotaExceededError'].includes(error.name)) throw error;
