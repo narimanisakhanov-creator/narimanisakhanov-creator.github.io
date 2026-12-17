@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="title" aria-describedby="desc">
+  <title id="title">Settings RU</title>
+  <desc id="desc">Мятная панель настроек с тремя объёмными регуляторами и янтарной подсветкой.</desc>
+  <defs>
+    <radialGradient id="ground" gradientUnits="userSpaceOnUse" cx="537" cy="123" r="299">
+      <stop stop-color="#1a4948"/><stop offset=".59" stop-color="#102d34"/><stop offset="1" stop-color="#0b1722"/>
+    </radialGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#020811" stop-opacity=".9"/><stop offset=".55" stop-color="#020811" stop-opacity=".61"/><stop offset="1" stop-color="#020811" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="foot">
+      <stop stop-color="#112a34"/><stop offset=".04" stop-color="#285054"/><stop offset=".45" stop-color="#142c38"/><stop offset=".49" stop-color="#24444c"/><stop offset=".54" stop-color="#0b1c29"/><stop offset="1" stop-color="#112431"/>
+    </linearGradient>
+    <linearGradient id="enamel">
+      <stop stop-color="#286c63"/><stop offset=".035" stop-color="#46ac91"/><stop offset=".38" stop-color="#288875"/><stop offset=".48" stop-color="#329a84"/><stop offset=".505" stop-color="#237466"/><stop offset=".56" stop-color="#10514e"/><stop offset=".96" stop-color="#163d44"/><stop offset="1" stop-color="#226760"/>
+    </linearGradient>
+    <linearGradient id="rim" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#d7ffec"/><stop offset=".47" stop-color="#93ffd7"/><stop offset="1" stop-color="#57c8a9"/>
+    </linearGradient>
+    <linearGradient id="deck" x1=".2" y1=".2" x2=".7" y2="1">
+      <stop stop-color="#60d8b8"/><stop offset=".56" stop-color="#89efc8"/><stop offset="1" stop-color="#a9ffda"/>
+    </linearGradient>
+    <linearGradient id="dial">
+      <stop stop-color="#0b202c"/><stop offset=".16" stop-color="#354e58"/><stop offset=".38" stop-color="#1d3740"/><stop offset=".75" stop-color="#081625"/><stop offset="1" stop-color="#162936"/>
+    </linearGradient>
+    <linearGradient id="ivory" x2=".6" y2="1">
+      <stop stop-color="#f9fff9"/><stop offset="1" stop-color="#a2dfcf"/>
+    </linearGradient>
+    <linearGradient id="amber" x2=".5" y2="1">
+      <stop stop-color="#fff2ad"/><stop offset=".45" stop-color="#ffcb65"/><stop offset="1" stop-color="#ff992e"/>
+    </linearGradient>
+    <path id="panel" d="M-14-80Q0-88.12 14-80L137-8.6Q152 0 137 8.6L14 80Q0 88.12-14 80L-137 8.6Q-152 0-137-8.6Z"/>
+    <path id="lip" d="M-144.5 0Q-144.5 4.3-137 8.6L-14 80Q0 88.12 14 80L137 8.6Q144.5 4.3 144.5 0"/>
+    <g id="channel" transform="matrix(1 -.58 1 .58 0 0)">
+      <rect x="-57" y="-7.5" width="114" height="15" rx="7.5" fill="#15303a" stroke="#45ae93" stroke-width="2"/>
+      <rect x="-55.5" y="-6" width="111" height="12" rx="6" fill="#081925"/>
+      <path d="M-49 2H49" stroke="#29605c" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g id="slider">
+      <ellipse cx="3" cy="5" rx="29" ry="17" fill="url(#shadow)"/>
+      <path d="M-20 0V-14H20V0A20 11.6 0 0 1-20 0Z" fill="url(#dial)" stroke="#09202b" stroke-width="2"/>
+      <path d="M-20-4A20 11.6 0 0 0 20-4" fill="none" stroke="#5d9c94" stroke-width="1.5"/>
+      <ellipse cy="-14" rx="20" ry="11.6" stroke="#09202b" stroke-width="2.5"/>
+      <path d="M-17-15A17 9.5 0 0 1 17-15" stroke="#fff" stroke-opacity=".72" stroke-width="2" fill="none"/>
+      <path d="M-5-17L5-11.2" stroke="#163441" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <rect id="vent" width="5" height="12" rx="2.5" fill="#0c403e" stroke="#57bc9e" stroke-width="1.3"/>
+    <path id="t" d="M0 20H9V5H27V20H41V34H27V58Q27 65 34 65H42V80H30Q9 80 9 60V34H0Z"/>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="298" rx="26" fill="url(#ground)" stroke="#2c5354" stroke-width="2"/>
+  <g fill="none" stroke="#65bea6" stroke-width="2" opacity=".23">
+    <path d="M378 1L451 43V107M582 92L680 35H718M583 194L672 245H718M358 299L426 260V230L472 203"/>
+    <path d="M612 122L718 61M546 187L672 260H718M395 299L451 267V248L509 214"/>
+  </g>
+
+  <g aria-label="Settings RU" transform="translate(47 79) scale(.71 .75)" fill="#f0faf6" fill-rule="evenodd">
+    <path d="M62 23H44Q43 13 31 13Q20 13 20 21Q20 27 30 29L42 32Q64 37 64 56Q64 81.5 32 81.5Q1 81.5 0 55H18Q19 67 33 67Q45 67 45 58Q45 51 34 49L22 46Q1 41 1 23Q1-1.5 32-1.5Q61-1.5 62 23Z"/>
+    <path d="M129 55H87Q88.5 68 101 68Q110 68 113 61H129Q125 81.5 100 81.5Q86 81.5 77.5 73T69 50Q69 36 77.5 27.25T100 18.5Q114 18.5 121.5 27T129 50ZM87 43H111.5Q110.5 32 99.5 32Q89.5 32 87 43Z"/>
+    <use href="#t" x="133"/><use href="#t" x="178"/>
+    <path d="M228 20H246V80H228Z"/>
+    <rect x="227" y="-5" width="20" height="18" rx="5" fill="#ffb653"/>
+    <path d="M256 80V20H273V28Q279 18.5 291 18.5Q312 18.5 312 42V80H294V46Q294 34 285 34Q274 34 274 48V80Z"/>
+    <path d="M362 20H379V74Q379 102 348 102Q322 102 320 83H338Q340 89 349 89Q361 89 361 76V69Q355 77 344 77Q319 77 319 48Q319 18.5 344 18.5Q355 18.5 362 27ZM337 48Q337 63 349 63Q361.5 63 361.5 48Q361.5 33 349 33Q337 33 337 48Z"/>
+    <path d="M438 38H421Q420 31 412 31Q404 31 404 36Q404 40 410 41L422 43Q440 46 440 61Q440 81.5 412 81.5Q387 81.5 385 61H402Q403 69 413 69Q422 69 422 64Q422 60 415 59L403 56Q386 53 386 39Q386 18.5 412 18.5Q436 18.5 438 38Z"/>
+    <path d="M2 190V110H36Q65 110 65 137Q65 154 50 160L68 190H46L31 163H21V190ZM21 126V148H34Q46 148 46 137Q46 126 34 126Z"/>
+    <path d="M76 110H95V159Q95 175 110 175Q125 175 125 159V110H144V159Q144 191.5 110 191.5Q76 191.5 76 159Z"/>
+  </g>
+
+  <g transform="translate(537 124)">
+    <ellipse cy="74" rx="178" ry="96" fill="url(#shadow)"/>
+    <g transform="translate(0 48) scale(.955)">
+      <use href="#panel" fill="#0b1b25" stroke="#296461" stroke-width="2"/>
+      <use href="#panel" y="-5" fill="url(#foot)"/>
+      <use href="#lip" y="-6" fill="none" stroke="#528c83" stroke-width="2.5"/>
+    </g>
+    <use href="#panel" y="35" fill="#06171f" stroke="#06171f" stroke-width="4"/>
+    <use href="#lip" y="31" fill="none" stroke="#ffb348" stroke-width="4"/>
+    <path d="M-144.5 0H144.5V24Q144.5 29 137 33L14 104Q0 112-14 104L-137 33Q-144.5 29-144.5 24Z" fill="url(#enamel)" stroke="#071b26" stroke-width="2.5"/>
+    <use href="#lip" y="23" stroke="#71dabb" stroke-opacity=".5" stroke-width="2" fill="none"/>
+    <g transform="matrix(1 .58 0 1 -117 26)">
+      <use href="#vent"/><use href="#vent" x="10"/><use href="#vent" x="20"/><use href="#vent" x="30"/><use href="#vent" x="40"/>
+    </g>
+    <g transform="matrix(1 -.58 0 1 51 65)">
+      <rect width="47" height="11" rx="5.5" fill="#061e2a" stroke="#37877c" stroke-width="1.6"/>
+      <rect x="4" y="3" width="39" height="5" rx="2.5" fill="#ffb348"/>
+      <path d="M8 4H39" stroke="#ffe49a" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <use href="#panel" y="3" fill="#329f88"/>
+    <use href="#panel" fill="url(#rim)" stroke="#c2ffe5" stroke-width="2"/>
+    <g transform="scale(.93)">
+      <use href="#panel" y="1.5" fill="#cbffdf"/>
+      <use href="#panel" y="-1.5" fill="#43baa0"/>
+      <use href="#panel" fill="url(#deck)"/>
+    </g>
+    <use href="#channel" x="-37" y="-21.46"/>
+    <use href="#channel"/>
+    <use href="#channel" x="37" y="21.46"/>
+    <path d="M-86 7L-51-13.3M-49 28.4L26-15.1M-12 49.9L12 36" stroke="#ffbf55" stroke-width="5" stroke-linecap="round"/>
+    <use href="#slider" x="-51" y="-13.34" fill="url(#ivory)"/>
+    <use href="#slider" x="26" y="-15.08" fill="url(#amber)"/>
+    <use href="#slider" x="12" y="35.96" fill="url(#ivory)"/>
+  </g>
+</svg>

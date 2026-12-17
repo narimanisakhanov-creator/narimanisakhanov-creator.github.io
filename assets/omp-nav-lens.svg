@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="title" aria-describedby="desc">
+  <title id="title">Nav Lens</title>
+  <desc id="desc">Лупа с голубым ободком увеличивает развилку маршрутов на плате навигации по коду.</desc>
+  <defs>
+    <radialGradient id="ground" gradientUnits="userSpaceOnUse" cx="504" cy="123" r="299">
+      <stop stop-color="#1a4354"/><stop offset=".59" stop-color="#102d3a"/><stop offset="1" stop-color="#0b1722"/>
+    </radialGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#020811" stop-opacity=".9"/><stop offset=".55" stop-color="#020811" stop-opacity=".61"/><stop offset="1" stop-color="#020811" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="foot">
+      <stop stop-color="#17323f"/><stop offset=".03" stop-color="#305668"/><stop offset=".44" stop-color="#15384a"/><stop offset=".5" stop-color="#295165"/><stop offset=".54" stop-color="#0c2737"/><stop offset=".96" stop-color="#081c2c"/><stop offset="1" stop-color="#143c4b"/>
+    </linearGradient>
+    <linearGradient id="board" x1=".2" y1=".1" x2=".7" y2="1">
+      <stop stop-color="#2e6771"/><stop offset=".67" stop-color="#163644"/><stop offset="1" stop-color="#215163"/>
+    </linearGradient>
+    <linearGradient id="tube" x1="0" y1="0" x2=".8" y2=".9">
+      <stop stop-color="#95e9fc"/><stop offset=".15" stop-color="#498dad"/><stop offset=".31" stop-color="#173449"/><stop offset=".42" stop-color="#3c8cb4"/><stop offset=".61" stop-color="#235571"/><stop offset=".82" stop-color="#112a40"/><stop offset=".93" stop-color="#286788"/><stop offset="1" stop-color="#49aac1"/>
+    </linearGradient>
+    <linearGradient id="rim" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#d7fffa"/><stop offset=".22" stop-color="#9beaf7"/><stop offset=".65" stop-color="#61c6ed"/><stop offset="1" stop-color="#459ad4"/>
+    </linearGradient>
+    <radialGradient id="glass" cx=".58" cy=".56" r=".62">
+      <stop stop-color="#173445"/><stop offset=".61" stop-color="#1e4b60"/><stop offset=".84" stop-color="#2f7187"/><stop offset="1" stop-color="#17374a"/>
+    </radialGradient>
+    <linearGradient id="grip" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#102a3c"/><stop offset=".15" stop-color="#265173"/><stop offset=".32" stop-color="#427899"/><stop offset=".43" stop-color="#356481"/><stop offset=".53" stop-color="#244961"/><stop offset=".88" stop-color="#0e2031"/><stop offset="1" stop-color="#122c42"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffcd69"/><stop offset=".23" stop-color="#fff5b4"/><stop offset=".54" stop-color="#ffbd55"/><stop offset=".84" stop-color="#e2822f"/><stop offset="1" stop-color="#965032"/>
+    </linearGradient>
+    <path id="panel" d="M-14-80Q0-88.12 14-80L137-8.6Q152 0 137 8.6L14 80Q0 88.12-14 80L-137 8.6Q-152 0-137-8.6Z"/>
+    <path id="lip" d="M-144.5 0Q-144.5 4.3-137 8.6L-14 80Q0 88.12 14 80L137 8.6Q144.5 4.3 144.5 0"/>
+    <g id="via">
+      <ellipse cy="2" rx="8" ry="5" fill="#132333" stroke="#0c2434" stroke-width="2"/>
+      <ellipse rx="8" ry="5" fill="#174450" stroke="#83e7ce" stroke-width="3"/>
+    </g>
+    <g id="vertex">
+      <circle r="10.5" fill="#133041" stroke="#163648" stroke-width="5"/>
+      <circle r="9.5" fill="#163648" stroke="#9bffe1" stroke-width="5.5"/>
+    </g>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="298" rx="26" fill="url(#ground)" stroke="#2c5354" stroke-width="2"/>
+  <g fill="none" stroke="#65bea6" stroke-width="2" opacity=".23">
+    <path d="M334 1L395 36V151M368 1L418 30V125M527 118L670 36V1M536 151L681 67H718"/>
+    <path d="M294 299L355 264V242L402 215M335 299L382 272V252L422 229M441 213L592 299M548 81L718 177"/>
+  </g>
+
+  <g aria-label="Nav Lens" transform="translate(47 79) scale(.83 .75)" fill="#f0faf6" fill-rule="evenodd">
+    <path d="M3 80V0H22L53 49V0H71V80H52L21 31V80Z"/>
+    <path d="M81 39Q83 18.5 109 18.5Q136 18.5 136 41V80H119V73Q113 81.5 100 81.5Q79 81.5 79 63Q79 46 102 44L118 42V39Q118 32 108 32Q99 32 98 39ZM118 53L106 55Q97 56 97 62Q97 68.5 105 68.5Q118 68.5 118 56Z"/>
+    <path d="M140 20H159L172 61L184 20H203L181 80H162Z"/>
+    <g transform="translate(0 110)">
+      <path d="M3 0H22V64H59V80H3Z"/>
+      <path d="M123 55H81Q82.5 68 95 68Q104 68 107 61H123Q119 81.5 94 81.5Q80 81.5 71.5 73T63 50Q63 36 71.5 27.25T94 18.5Q108 18.5 115.5 27T123 50ZM81 43H105.5Q104.5 32 93.5 32Q83.5 32 81 43Z"/>
+      <path d="M131 80V20H148V28Q154 18.5 166 18.5Q187 18.5 187 42V80H169V46Q169 34 160 34Q149 34 149 48V80Z"/>
+      <path d="M246 38H229Q228 31 220 31Q212 31 212 36Q212 40 218 41L230 43Q248 46 248 61Q248 81.5 220 81.5Q195 81.5 193 61H210Q211 69 221 69Q230 69 230 64Q230 60 223 59L211 56Q194 53 194 39Q194 18.5 220 18.5Q244 18.5 246 38Z"/>
+    </g>
+  </g>
+
+  <g transform="translate(479 168)">
+    <ellipse cx="10" cy="46" rx="188" ry="89" fill="url(#shadow)"/>
+    <use href="#panel" y="18" fill="#081c29" stroke="#306574" stroke-width="2.5"/>
+    <path d="M-144.5 0H144.5V13Q144.5 17 137 21.6L14 93Q0 101.12-14 93L-137 21.6Q-144.5 17-144.5 13Z" fill="url(#foot)"/>
+    <use href="#lip" y="13" stroke="#529397" stroke-width="2" fill="none"/>
+    <use href="#panel" y="4" fill="#092b35"/>
+    <use href="#lip" y="3.5" stroke="#73e2c6" stroke-width="3.5" fill="none"/>
+    <use href="#panel" fill="url(#board)" stroke="#8ddfdd" stroke-width="2"/>
+    <use href="#panel" transform="scale(.92)" fill="none" stroke="#0d2937" stroke-width="2"/>
+    <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-103 2L-62-22H-18L44 14H82L104 1M-53 28L-25 12L17 36L55 14M1 56L23 43H43L86 18" stroke="#5d9ba4" stroke-width="3"/>
+      <path d="M-103 2L-55 2L-19 23H21L68-4" stroke="#8de5cc" stroke-width="4"/>
+    </g>
+    <use href="#via" x="-103" y="2"/><use href="#via" x="-53" y="28"/><use href="#via" x="1" y="56"/><use href="#via" x="21" y="23"/>
+    <ellipse cx="29" cy="-7" rx="114" ry="43" fill="url(#shadow)"/>
+  </g>
+
+  <g transform="translate(495 111)">
+    <g transform="rotate(37)">
+      <rect x="56" y="-12" width="64" height="25" rx="5" fill="url(#band)" stroke="#112538" stroke-width="2.5"/>
+      <rect x="92" y="-17" width="113" height="36" rx="14" fill="url(#grip)" stroke="#091e30" stroke-width="3"/>
+      <rect x="97" y="-17" width="13" height="36" rx="3" fill="url(#band)" stroke="#172b3b" stroke-width="2"/>
+      <path d="M121-8H188" stroke="#90d4e4" stroke-width="3" stroke-linecap="round" opacity=".46"/>
+      <path d="M192-14Q187 0 192 16" stroke="#081e30" stroke-width="3" fill="none"/>
+      <path d="M195-13Q191 0 195 14" stroke="#64a6bd" stroke-width="2" fill="none"/>
+    </g>
+    <g transform="matrix(1 -.12 0 .94 0 0)">
+      <path d="M-64-48A80 80 0 0 1 51-61L65-50L-42 71L-56 60A80 80 0 0 1-64-48Z" fill="url(#tube)" stroke="#091e30" stroke-width="2.5"/>
+      <circle cx="-10" cy="6" r="80" fill="url(#tube)" stroke="#0b2232" stroke-width="2.5"/>
+      <circle cx="-4" cy="3" r="80" fill="url(#tube)" stroke="#75c6da" stroke-width="1.7"/>
+      <circle r="80" fill="url(#rim)" stroke="#c2ffff" stroke-width="2"/>
+      <circle r="68" fill="#0a1c29" stroke="#5096ad" stroke-width="2"/>
+      <circle cy="2" r="63" fill="url(#glass)" stroke="#19495c" stroke-width="2"/>
+      <path d="M-32 31V-29M-32 13C-32-3 29 16 29-19" fill="none" stroke="#0d3446" stroke-width="12"/>
+      <path d="M-32 31V-29" stroke="#9bffe1" stroke-width="7"/>
+      <path d="M-32 13C-32-3 29 16 29-19" stroke="#ffbe55" stroke-width="7" fill="none"/>
+      <use href="#vertex" x="-32" y="31"/><use href="#vertex" x="-32" y="-29"/>
+      <circle cx="29" cy="-22" r="12" fill="#ffb34a" stroke="#123043" stroke-width="3"/>
+      <circle cx="29" cy="-22" r="5" fill="#fff1b1"/>
+      <path d="M-43-42Q-11-71 30-49L-10 5Q-35 3-54 15Q-67-18-43-42Z" fill="#dcffff" opacity=".085"/>
+      <path d="M-14-54Q5-60 24-51M38 43Q49 34 54 21" stroke="#c4f6ff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/>
+      <path d="M-74 0A74 74 0 0 1-12-73" stroke="#ebffff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".85"/>
+    </g>
+  </g>
+</svg>

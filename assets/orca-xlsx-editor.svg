@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="title" aria-describedby="desc">
+  <title id="title">XLSX Editor</title>
+  <desc id="desc">Стопка изумрудных листов электронной таблицы. Остриё янтарного карандаша указывает на выбранную ячейку.</desc>
+  <defs>
+    <radialGradient id="ground" gradientUnits="userSpaceOnUse" cx="526" cy="123" r="299">
+      <stop stop-color="#17463d"/><stop offset=".59" stop-color="#112e32"/><stop offset="1" stop-color="#0b1722"/>
+    </radialGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#020811" stop-opacity=".9"/><stop offset=".55" stop-color="#020811" stop-opacity=".61"/><stop offset="1" stop-color="#020811" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="binder">
+      <stop stop-color="#197464"/><stop offset=".04" stop-color="#2b936d"/><stop offset=".5" stop-color="#10765b"/><stop offset=".547" stop-color="#25a175"/><stop offset=".58" stop-color="#0d5247"/><stop offset=".93" stop-color="#0a3f3c"/><stop offset="1" stop-color="#105f4c"/>
+    </linearGradient>
+    <linearGradient id="leaf">
+      <stop stop-color="#9febcb"/><stop offset=".45" stop-color="#70cea9"/><stop offset=".547" stop-color="#96efc4"/><stop offset=".56" stop-color="#4d9d89"/><stop offset="1" stop-color="#307b6f"/>
+    </linearGradient>
+    <linearGradient id="headers" x1=".2" y1=".1" x2=".7" y2="1">
+      <stop stop-color="#66e6a9"/><stop offset=".44" stop-color="#32c589"/><stop offset="1" stop-color="#159d71"/>
+    </linearGradient>
+    <linearGradient id="cell" x1=".1" y1=".1" x2=".65" y2="1">
+      <stop stop-color="#f9fff9"/><stop offset="1" stop-color="#c0f1df"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffc051"/><stop offset=".2" stop-color="#ffde8c"/><stop offset=".52" stop-color="#ffbe49"/><stop offset=".57" stop-color="#f99b2c"/><stop offset=".91" stop-color="#de742c"/><stop offset="1" stop-color="#964524"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff6d8"/><stop offset=".47" stop-color="#ffe4a6"/><stop offset=".56" stop-color="#efbb79"/><stop offset="1" stop-color="#b37042"/>
+    </linearGradient>
+    <linearGradient id="ferrule" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#638c8a"/><stop offset=".24" stop-color="#c2ece1"/><stop offset=".56" stop-color="#659798"/><stop offset=".89" stop-color="#294556"/><stop offset="1" stop-color="#142936"/>
+    </linearGradient>
+    <path id="sheet" d="M-129.5 79.8Q-142.5 72.5-129.5 65.2L-10 0Q0-5.6 10 0L156 81.8Q169 89.1 156 96.4L38 162.4Q28 168 18 162.4Z"/>
+    <path id="edge" d="M-136 72.5Q-136 76.15-129.5 79.8L18 162.4Q28 168 38 162.4L156 96.4Q162.5 92.75 162.5 89.1"/>
+    <g id="book">
+      <path d="M-136 72.5L0 0L162.5 89.1V103Q162.5 106.65 156 110.3L38 176.3Q28 181.9 18 176.3L-129.5 93.7Q-136 90-136 86.4Z" fill="url(#binder)" stroke="#061d25" stroke-width="2.5"/>
+      <use href="#edge" y="11" fill="none" stroke="#49c590" stroke-width="1.8"/>
+      <use href="#sheet" fill="#125846" stroke="#39ad84" stroke-width="2"/>
+    </g>
+    <rect id="box" width="32" height="24" rx="2.5" fill="url(#cell)"/>
+    <g id="row">
+      <use href="#box"/><use href="#box" x="34"/><use href="#box" x="68"/><use href="#box" x="102"/>
+    </g>
+    <path id="X" d="M1 0H23L38 26L53 0H74L50 39L75 80H53L37.5 53L22 80H0L25 39Z"/>
+  </defs>
+
+  <rect x="1" y="1" width="718" height="298" rx="26" fill="url(#ground)" stroke="#2c5354" stroke-width="2"/>
+  <g fill="none" stroke="#65bea6" stroke-width="2" opacity=".23">
+    <path d="M334 1L378 26H424L461 47V93M364 1L389 15H436L473 36V67M718 193L662 225V251L578 299M718 226L694 240V265L634 299"/>
+    <path d="M334 299L413 254V233L475 197M379 299L437 266V246L502 209"/>
+  </g>
+
+  <g aria-label="XLSX Editor" transform="translate(47 79) scale(.81 .75)" fill="#f0faf6" fill-rule="evenodd">
+    <use href="#X"/>
+    <path d="M81 0H100V64H137V80H81Z"/>
+    <path d="M206 23H188Q187 13 175 13Q164 13 164 21Q164 27 174 29L186 32Q208 37 208 56Q208 81.5 176 81.5Q145 81.5 144 55H162Q163 67 177 67Q189 67 189 58Q189 51 178 49L166 46Q145 41 145 23Q145-1.5 176-1.5Q205-1.5 206 23Z"/>
+    <use href="#X" x="210"/>
+    <g transform="translate(0 110)">
+      <path d="M4 0H63V16H23V31H59V47H23V64H64V80H4Z"/>
+      <path d="M112 0H130V80H113V72Q107 81.5 95 81.5Q70 81.5 70 50Q70 18.5 95 18.5Q106 18.5 112 27ZM88 50Q88 67 100 67Q112.5 67 112.5 50Q112.5 33 100 33Q88 33 88 50Z"/>
+      <path d="M141 20H159V80H141Z"/><rect x="140" y="-5" width="20" height="18" rx="5" fill="#ffb653"/>
+      <path d="M165 20H174V5H192V20H206V34H192V58Q192 65 199 65H207V80H195Q174 80 174 60V34H165Z"/>
+      <path d="M212 50Q212 18.5 243 18.5Q274 18.5 274 50Q274 81.5 243 81.5Q212 81.5 212 50ZM230 50Q230 67 243 67Q256 67 256 50Q256 33 243 33Q230 33 230 50Z"/>
+      <path d="M282 80V20H299V30Q304 18 319 19V37H314Q300 37 300 54V80Z"/>
+    </g>
+  </g>
+
+  <g transform="translate(509 42)">
+    <ellipse cx="13" cy="155" rx="186" ry="94" fill="url(#shadow)"/>
+    <use href="#book" y="38"/>
+    <use href="#sheet" y="34" fill="url(#leaf)"/>
+    <use href="#edge" y="31" fill="none" stroke="#b4f8d7" stroke-width="2"/>
+    <use href="#book" y="14"/>
+    <use href="#sheet" y="11" fill="url(#leaf)" stroke="#11644f" stroke-width="1.6"/>
+    <use href="#edge" y="7" fill="none" stroke="#a8f3cd" stroke-width="2"/>
+    <use href="#sheet" fill="url(#headers)" stroke="#91f9c9" stroke-width="2.5"/>
+    <g transform="matrix(1 .56 -1 .56 0 -5.6)">
+      <rect x="21.5" y="20.5" width="138" height="106" rx="4" fill="#338a74"/>
+      <path d="M56.5 6V21M90.5 6V21M124.5 6V21M7 47.5H22M7 73.5H22M7 99.5H22" stroke="#148362" stroke-width="2.5"/>
+      <rect x="8" y="8" width="9" height="9" rx="2" fill="#18765e"/>
+      <use href="#row" x="23.5" y="22.5"/><use href="#row" x="23.5" y="48.5"/>
+      <use href="#row" x="23.5" y="74.5"/><use href="#row" x="23.5" y="100.5"/>
+      <rect x="56.5" y="73.5" width="34" height="26" rx="1" fill="#86eaae" stroke="#075c49" stroke-width="4.8"/>
+      <rect x="86.5" y="95.5" width="9" height="9" rx="1.5" fill="#075c49" stroke="#d6ffe8" stroke-width="1.5"/>
+    </g>
+  </g>
+
+  <g transform="translate(506 128) rotate(-34)">
+    <ellipse cx="62" cy="14" rx="83" ry="17" fill="url(#shadow)" opacity=".68"/>
+    <path d="M2-2L38-15H149Q163-15 163 0Q163 15 149 15H38L2 2Q-2 0 2-2Z" fill="url(#brass)" stroke="#452f24" stroke-width="2.5"/>
+    <path d="M38-12H121M38 3H121" stroke="#ffe49a" stroke-width="2.5"/>
+    <path d="M2-1.5L38-14Q31-8 39-5Q31 0 39 5Q31 8 38 14L2 1.5Z" fill="url(#wood)"/>
+    <path d="M1-2L14-6Q10 0 14 6L1 2Q-2 0 1-2Z" fill="#122332"/>
+    <path d="M138-14H149Q162-14 162 0Q162 14 149 14H138Z" fill="#ee8763"/>
+    <path d="M142-10H150Q155-10 157-6" stroke="#ffbd96" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <rect x="117" y="-15" width="23" height="30" rx="3" fill="url(#ferrule)" stroke="#243842" stroke-width="2"/>
+    <path d="M122-13V13M135-13V13" stroke="#243842" stroke-width="2" opacity=".7"/>
+  </g>
+</svg>
