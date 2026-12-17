@@ -1,33 +1,31 @@
-const english = new URLSearchParams(location.search).get("lang") === "en";
-const message = (ru, en) => english ? en : ru;
+const language = document.documentElement.lang;
+const message = (ru, en) => language === "en" ? en : ru;
 
-if (english) {
-  document.documentElement.lang = "en";
-  for (const element of document.querySelectorAll("[data-en]")) {
-    element.textContent = element.dataset.en;
-  }
-  for (const attribute of ["href", "alt", "content"]) {
-    const localized = `data-en-${attribute}`;
-    for (const element of document.querySelectorAll(`[${localized}]`)) {
-      element.setAttribute(attribute, element.getAttribute(localized));
-    }
-  }
+// Keep old shared links working, including their section and other query parameters.
+const url = new URL(location.href);
+const requested = url.searchParams.get("lang");
+if ((requested === "en" || requested === "ru") && requested !== language) {
+  url.pathname = requested === "en" ? "/en.html" : "/";
+  url.searchParams.delete("lang");
+  location.replace(url);
 }
 
-const languages = document.querySelector(".languages");
+const languages = document.querySelectorAll(".languages a");
 function updateLanguages() {
-  for (const link of languages.querySelectorAll("a")) {
-    link.hash = location.hash;
-    if (link.hreflang === document.documentElement.lang) {
-      link.setAttribute("aria-current", "page");
-    } else {
-      link.removeAttribute("aria-current");
-    }
-  }
+  for (const link of languages) link.setAttribute("href", link.pathname + location.hash);
 }
-updateLanguages();
+if (location.hash) updateLanguages();
 window.addEventListener("hashchange", updateLanguages);
-languages.hidden = false;
+
+function metric(element, event) {
+  const product = element.closest("[data-product]").dataset.product;
+  document.dispatchEvent(new CustomEvent("jimmy:metric", { detail: { event, product } }));
+}
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a[data-event]");
+  if (link) metric(link, link.dataset.event);
+});
 
 if (navigator.clipboard?.writeText) {
   const copy = document.getElementById("copy");
@@ -67,7 +65,10 @@ function showReplay(active) {
   frame.src = document.getElementById(active ? "recording" : "report").href;
 }
 
-play.addEventListener("click", () => showReplay(!playing));
+play.addEventListener("click", () => {
+  showReplay(!playing);
+  if (playing) metric(play, "demo_start");
+});
 frame.addEventListener("load", () => {
   if (playing) statusLine.textContent = "";
 });

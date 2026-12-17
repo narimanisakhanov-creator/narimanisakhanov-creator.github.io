@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://narimanisakhanov-creator.github.io/sitemap.xml
