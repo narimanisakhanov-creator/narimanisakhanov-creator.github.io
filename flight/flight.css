@@ -203,7 +203,8 @@ footer span {font-size:21px;letter-spacing:-.055em}
   .journey:not(.running) .intro {padding-top:41svh;padding-bottom:36px}
   .journey:not(.running) .sky {height:min(58svh,115vw);top:3svh}
   .journey.running .sky {mask-image:linear-gradient(transparent,#000 17%,#000 76%,transparent)}
-  .horizon::before {background-position:var(--sun-x,76%) 50%;top:var(--rise,0);height:var(--view,100%);mask-image:linear-gradient(transparent,#000 17%,#000 76%,transparent)}
+  .horizon::before {background-position:76% 50%;mask-image:linear-gradient(transparent,#000 17%,#000 76%,transparent)}
+  html[data-motion=on] .horizon::before {background-position:84% 50%;height:var(--coast-height,100%);transform-origin:0 0;transform:translate3d(var(--coast-x,0px),var(--coast-y,0px),0) scale(var(--coast-scale,1))}
   html[data-motion=off] .sky.model::before {background:url(coast.svg) 84% 50%/cover}
   .journey:not(.running) .stage::before {content:"";position:absolute;inset:0 0 auto;height:100svh;z-index:-2;background:var(--sea)}
   .journey:not(.running) .atlas {padding:44px 0;min-height:100svh}
@@ -260,7 +261,7 @@ footer span {font-size:21px;letter-spacing:-.055em}
   .journey.running .sky {mask-image:none}
   .journey:not(.running) .stage::before {display:none}
   html[data-motion=off] .sky.model::before {background:none}
-  .horizon::before {background-position:63% 47%;mask-image:none}
+  .horizon::before,html[data-motion=on] .horizon::before {background-position:63% 47%;mask-image:none;height:100%;transform-origin:center;transform:scale(var(--lens,1)) translateX(var(--pan,0%))}
   .sky {inset:0;height:100%;background-position:63% 47%;--follow:0}
   .sky::after {background:linear-gradient(0deg,var(--sea),transparent 25%,transparent 80%,#080f1c99)}
   header {padding-top:6px}

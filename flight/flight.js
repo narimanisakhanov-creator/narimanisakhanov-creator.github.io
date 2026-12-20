@@ -15,6 +15,7 @@
   let position = 0, target = 0, distance = 0, previous = 0, raf = 0;
   let active = false, portrait, visible = false, elapsed = 0;
   let tilt = 0, desiredTilt = 0;
+  let journeyHeight=0;
 
   function schedule() {
     if (active && visible && !document.hidden && !raf) raf = requestAnimationFrame(tick);
@@ -27,14 +28,17 @@
     portrait = getComputedStyle(sky).getPropertyValue('--follow').trim() === '1';
     const dpr = Math.min(devicePixelRatio, 2.5, Math.sqrt(3200000 / (w * h)));
     const width=Math.round(w*dpr), height=Math.round(h*dpr);
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-    }
-    const oldDistance = distance;
-    distance = Math.max(1, journey.offsetHeight - stage.offsetHeight);
-    if (active && oldDistance && oldDistance !== distance && Math.abs(scrollY - oldDistance) < 2) {
-      window.scrollTo({top:distance, behavior:'instant'});
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    const oldDistance=distance, oldHeight=journeyHeight;
+    journeyHeight=journey.offsetHeight;
+    distance=Math.max(1,journeyHeight-stage.offsetHeight);
+    // Chromium may have anchored the next section by the full height change.
+    // Keep an aligned keyboard pinned, without snapping a partially scrolled page.
+    const offset=scrollY-oldDistance;
+    if (active && oldDistance && journeyHeight!==oldHeight &&
+        (Math.abs(offset)<2 || (position>.99 && Math.abs(offset-(journeyHeight-oldHeight))<2))) {
+      window.scrollTo({top:distance,behavior:'instant'});
     }
     target = active ? clamp(scrollY / distance) : 0;
     draw();

@@ -15,7 +15,8 @@ window.createSwitches = (stage, worlds) => {
   const keys=[...maps,...demos,...finale];
   const poses=new Map(keys.map(img=>[img,{lift:0,x:0,y:0}]));
   const sky=stage.querySelector('.sky');
-  let skyHeight, skyTop, portrait;
+  let skyHeight, skyTop, portrait, bufferWidth=0, resizeTimer;
+  const touch=matchMedia('(pointer:coarse)');
   let model, active=false, position=0, ratio, frame=0, last=0, dirty=false;
   let flight=null, hover=null, down=null, releaseAt=0, dx=0, dy=0, pulse=0;
   let worldStart=0, worldLength=1;
@@ -48,24 +49,42 @@ window.createSwitches = (stage, worlds) => {
     sync();
   });
   canvas.addEventListener('webglcontextrestored',initialize);
+  const bounds=worlds.map(()=>({top:0,bottom:0}));
   function measure() {
     const area=worlds[0].parentElement.getBoundingClientRect();
     worldStart=area.top+scrollY;
     worldLength=area.height;
+    for (let i=0;i<worlds.length;i++) {
+      const rect=worlds[i].getBoundingClientRect();
+      bounds[i].top=rect.top+scrollY;
+      bounds[i].bottom=rect.bottom+scrollY;
+    }
     paintedPosition=-1;
+    schedule();
+  }
+  function sizeBuffer() {
+    if (!model || !active) return;
+    bufferWidth=innerWidth;
+    // Keep a small margin for mobile browser chrome. One CSS pixel maps to
+    // the same number of buffer pixels throughout a toolbar animation.
+    const h=innerHeight+(touch.matches ? 96 : 0);
+    const budget=touch.matches ? 850000 : 1450000;
+    ratio=Math.min(devicePixelRatio,touch.matches ? 1.5 : 2,Math.sqrt(budget/(bufferWidth*h)));
+    const width=Math.round(bufferWidth*ratio), height=Math.round(h*ratio);
+    canvas.style.height=`${h}px`;
+    if (canvas.width!==width) canvas.width=width;
+    if (canvas.height!==height) canvas.height=height;
+    gl.viewport(0,0,width,height);
     schedule();
   }
   function resize() {
     skyHeight=sky.clientHeight;
     skyTop=sky.offsetTop;
     portrait=getComputedStyle(sky).getPropertyValue('--follow').trim()==='1';
-    ratio=Math.min(devicePixelRatio,2,Math.sqrt(1450000/(innerWidth*innerHeight)));
-    const width=Math.round(innerWidth*ratio), height=Math.round(innerHeight*ratio);
-    if (model && (canvas.width!==width || canvas.height!==height)) {
-      canvas.width=width;
-      canvas.height=height;
-      gl.viewport(0,0,width,height);
-    }
+    horizon.style.setProperty('--coast-height',`${skyHeight}px`);
+    clearTimeout(resizeTimer);
+    if (!touch.matches || bufferWidth!==innerWidth || canvas.height/ratio<innerHeight) sizeBuffer();
+    else if (canvas.height/ratio>innerHeight+210) resizeTimer=setTimeout(sizeBuffer,180);
     measure();
   }
   function clear() {
@@ -135,27 +154,34 @@ window.createSwitches = (stage, worlds) => {
   function background() {
     const y=flight?.cut ? mix(flight.origin,flight.target,smooth(flight.u)) : scrollY;
     if (paintedPosition===position && paintedScroll===y) return;
+    const moved=paintedPosition!==position;
     paintedPosition=position;
     paintedScroll=y;
-    const through=clamp((y-worldStart+innerHeight*.5)/worldLength);
     const landing=smooth((y-worldStart-worldLength+innerHeight)/innerHeight);
     const dusk=smooth((position-.47)/.3);
-    const poster=!sky.classList.contains('model');
-    horizon.style.setProperty('--coast',poster ? smooth((position-.49)/.23) : 1);
-    if (portrait) {
-      const expand=smooth((position-.22)/.53);
-      horizon.style.setProperty('--rise',`${(1-expand)*(skyTop+Math.min(1,position*4)*innerHeight*.17)}px`);
-      horizon.style.setProperty('--view',`${mix(skyHeight,innerHeight,expand)}px`);
-      horizon.style.setProperty('--sun-x',`${84-8*expand}%`);
-    } else {
-      horizon.style.removeProperty('--rise');
-      horizon.style.removeProperty('--view');
-      horizon.style.removeProperty('--sun-x');
-    }
     const entering=smooth((y-worldStart+innerHeight)/innerHeight);
     horizon.style.setProperty('--shade',.43*dusk+.25*entering-.29*landing);
-    horizon.style.setProperty('--lens',1+.13*position+.05*Math.sin(through*Math.PI));
-    horizon.style.setProperty('--pan',`${-4.8*through}%`);
+    if (!moved && touch.matches) return;
+    const through=touch.matches ? 0 : clamp((y-worldStart+innerHeight*.5)/worldLength);
+    const poster=!sky.classList.contains('model');
+    horizon.style.setProperty('--coast',poster ? smooth((position-.49)/.23) : 1);
+    const lens=1+.13*position+.05*Math.sin(through*Math.PI);
+    if (portrait) {
+      // Scale a fixed raster instead of resizing and repainting the SVG each frame.
+      const expand=smooth((position-.22)/.53);
+      const view=mix(skyHeight,innerHeight,expand);
+      const scale=view/skyHeight;
+      const rise=(1-expand)*(skyTop+Math.min(1,position*4)*innerHeight*.17);
+      const anchor=.84-.08*expand;
+      const x=(innerWidth-view*16/9)*anchor-(innerWidth-skyHeight*16/9)*.84*scale;
+      const offset=Math.min(0,Math.max(innerWidth*(1-scale),x));
+      horizon.style.setProperty('--coast-x',`${offset*lens+innerWidth*((1-lens)*.5-.048*through*lens)}px`);
+      horizon.style.setProperty('--coast-y',`${rise+view*(1-lens)*.5}px`);
+      horizon.style.setProperty('--coast-scale',scale*lens);
+    } else {
+      horizon.style.setProperty('--lens',lens);
+      horizon.style.setProperty('--pan',`${-4.8*through}%`);
+    }
   }
   function paint(now) {
     frame=0;
@@ -177,7 +203,7 @@ window.createSwitches = (stage, worlds) => {
     }
     for (let i=0;i<4;i++) {
       if (position>.46 && scrollY<worldStart) dock(maps[i],i,'map',dt);
-      if (scrollY+innerHeight>worldStart) dock(demos[i],i,'demo',dt);
+      if (scrollY+innerHeight>bounds[i].top && scrollY<bounds[i].bottom) dock(demos[i],i,'demo',dt);
       if (scrollY+innerHeight>worldStart+worldLength) dock(finale[i],i,'end',dt);
     }
     if (flight) {
@@ -287,6 +313,15 @@ window.createSwitches = (stage, worlds) => {
   window.addEventListener('resize',()=>{
     if (flight && Math.abs(canvas.clientWidth-flight.width)>1) cancel();
     resize();
+    if (flight) {
+      const f=flight;
+      f.target=scrollY+f.destination.getBoundingClientRect().top;
+      const end=f.end.getBoundingClientRect();
+      f.to.top=end.top+scrollY-f.target;
+      f.to.left=end.left;
+      f.to.width=end.width;
+      f.to.height=end.height;
+    }
   });
   const observer=new ResizeObserver(measure);
   observer.observe(stage.parentElement);

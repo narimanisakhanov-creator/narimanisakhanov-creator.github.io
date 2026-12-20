@@ -8,7 +8,8 @@
   const targets = `${surface}, .orbit img, .keycap`;
   const copper = '#ffae73', teal = '#65e2d4';
   const traces = [];
-  let width, height, observer, timer, frame;
+  let width, height, observer, timer, frame, resizeTimer;
+  const touch=matchMedia('(pointer:coarse)');
   let inView = false;
   let lastTime = -Infinity, lastX, lastY;
 
@@ -115,14 +116,14 @@
   function interact(event) {
     if (!enabled()) return;
     const down = event.type === 'pointerdown';
-    if (event.touches ? event.touches.length !== 1 : !event.isPrimary || (down && event.button !== 0)) return;
+    if (!event.isPrimary || (down && event.button !== 0)) return;
     const now = performance.now();
-    const {clientX: x, clientY: y} = event.touches ? event.touches[0] : event;
+    const {clientX: x, clientY: y} = event;
     const elapsed = now - lastTime;
     if (!down && (elapsed < 115 ||
         (elapsed < 450 && Math.abs(x - lastX) + Math.abs(y - lastY) < 26))) return;
     // Touch and dragged keys can have implicit/explicit pointer capture.
-    const hit = event.touches || event.buttons ? document.elementFromPoint(x, y) : event.target;
+    const hit = event.buttons ? document.elementFromPoint(x, y) : event.target;
     if (!hit?.matches(targets) || hit.closest('nav, .demo, dialog, [inert]')) return;
     lastX = x;
     lastY = y;
@@ -154,16 +155,19 @@
       canvas.width = 0;
       return;
     }
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    const scale = Math.min(devicePixelRatio, 1.5, Math.sqrt(1280000 / (width * height)));
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
+    width = innerWidth;
+    height = innerHeight + (touch.matches ? 96 : 0);
+    canvas.style.height = `${height}px`;
+    const scale = Math.min(devicePixelRatio, touch.matches ? 1.25 : 1.5, Math.sqrt(1280000 / (width * height)));
+    const w=Math.round(width*scale), h=Math.round(height*scale);
+    if (canvas.width!==w) canvas.width=w;
+    if (canvas.height!==h) canvas.height=h;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.lineCap = ctx.lineJoin = 'round';
 
     // A minimum-height stage can be taller than a landscape phone's viewport.
-    const threshold = .85 * Math.min(1, height / stage.offsetHeight);
+    const threshold = .85 * Math.min(1, innerHeight / stage.offsetHeight);
     observer = new IntersectionObserver((entries, source) => {
       if (source !== observer) return;
       const visible = entries[entries.length - 1].intersectionRatio >= threshold;
@@ -177,10 +181,12 @@
 
   document.addEventListener('pointerdown', interact, {passive:true});
   document.addEventListener('pointermove', interact, {passive:true});
-  // Native panning cancels the pointer stream but not passive touch events.
-  document.addEventListener('touchmove', interact, {passive:true});
   document.addEventListener('motionchange', sync);
   document.addEventListener('visibilitychange', sync);
-  window.addEventListener('resize', sync);
+  window.addEventListener('resize',()=>{
+    clearTimeout(resizeTimer);
+    if (!touch.matches || width!==innerWidth || innerHeight>height) sync();
+    else if (height>innerHeight+210) resizeTimer=setTimeout(sync,180);
+  });
   sync();
 })();
