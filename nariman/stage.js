@@ -227,6 +227,8 @@ function createStage(box, select) {
   // On mobile a height-only change reuses the buffer. Match its displayed
   // bounds to the new projection rather than letterboxing the old aspect.
   canvas.style.objectFit = 'fill';
+  canvas.style.maskPosition = 'center';
+  canvas.style.maskRepeat = 'no-repeat';
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = true;
@@ -272,12 +274,15 @@ function createStage(box, select) {
     phase = next;
     box.dispatchEvent(new CustomEvent('brewphase',{detail:next}));
   }
-  function hit(button,x,y,size) {
-    button.hidden = false;
-    button.style.width = button.style.height = `${size}px`;
-    button.style.transform = `translate(${x-size/2}px,${y-size/2}px)`;
+  function hit(button,x,y,size,h=size) {
+    if (button.hidden) button.hidden = false;
+    if (button.style.width!==`${size}px`) button.style.width = `${size}px`;
+    if (button.style.height!==`${h}px`) button.style.height = `${h}px`;
+    button.style.transform = `translate(${x-size/2}px,${y-h/2}px)`;
   }
   function sleep() {
+    clearTimeout(restore);
+    restore = 0;
     last = 0;
     steam.hide();
     announce('idle');
@@ -285,7 +290,9 @@ function createStage(box, select) {
     for (const spot of spots) spot.hidden = true;
   }
   const pos = new T.Vector3();
-  let width, height, portrait, zoomedHeight, progress = 0, selected = -1;
+  const landscape = matchMedia('(orientation:landscape) and (max-width:1024px) and (max-height:540px)');
+  let width, height, portrait, phone, zoomedHeight, progress = 0, selected = -1;
+  let reduced = false, restore = 0, masked = false;
   let visible = true, lost = false, frame = 0, enabled = true, last = 0;
   let rx = 0, ry = 0, dx = 0, dy = 0, down = -1, hover = -1, intro = 1;
   const wake = () => {
@@ -293,12 +300,16 @@ function createStage(box, select) {
   };
   function resize(mobile, dock) {
     const w = box.clientWidth, h = box.clientHeight;
-    const reallocate = w !== width || portrait !== mobile || !mobile && h !== height;
+    const compact = mobile || landscape.matches;
+    if (w===width && h===height && mobile===portrait && compact===phone && dock===zoomedHeight) return;
+    const reallocate = w !== width || portrait !== mobile || !compact && !phone && h !== height;
+    phone = compact;
     portrait = mobile;
     zoomedHeight = dock;
     if (reallocate) {
       const scale = Math.min(devicePixelRatio,portrait ? 1.65 : 1.5,Math.sqrt(1000000/(w*h)));
       renderer.setSize(Math.round(w*scale), Math.round(h*scale), false);
+      reduced = null;
     }
     if (w !== width || h !== height) {
       width = w;
@@ -308,25 +319,61 @@ function createStage(box, select) {
     }
     wake();
   }
+  function restoreDetail() {
+    restore = 0;
+    if (reduced) wake();
+  }
+  // Use the central 80% of the same backing store during a swipe. The CSS
+  // enlargement leaves projected controls, steam and the crop in CSS pixels.
+  function viewport() {
+    const low = phone && enabled && restore!==0 && canvas.width>width*1.35;
+    if (low===reduced) return;
+    reduced = low;
+    const x = low ? Math.round(canvas.width*.1) : 0;
+    const y = low ? Math.round(canvas.height*.1) : 0;
+    renderer.setViewport(x,y,canvas.width-2*x,canvas.height-2*y);
+    canvas.style.transform = low ? 'scale(1.25)' : '';
+    canvas.style.clipPath = low ? 'inset(10%)' : '';
+    canvas.style.maskSize = low ? '80% 80%' : '';
+  }
+  function gate() {
+    if (masked!==root.visible) {
+      masked = root.visible;
+      const ramp = 'transparent,#000 6%,#000 94%,transparent';
+      canvas.style.maskImage = masked ? `linear-gradient(90deg,${ramp}),linear-gradient(${ramp})` : '';
+      canvas.style.maskComposite = masked ? 'intersect' : '';
+      if (!masked && finale<.5) canvas.style.opacity = '';
+    }
+    // Fade only WebGL under the iris; the barista owns opacity in the finale.
+    if (masked && (dive>.435 || canvas.style.opacity)) {
+      canvas.style.opacity = dive>.435 ? String(1-smooth(dive,.435,.52)) : '';
+    }
+  }
   function aim(t) {
     // Track the enamel flank from above, then return at key height. Keep the
     // entire move a function of scroll, including the tight turn under the head.
     const arc = 4*t*(1-t);
-    const sweep = smooth(t,.28,1);
+    // Show the flank before the portrait takes over. Save the long return
+    // stroke for the reveal of the keys, including on a sideways phone.
+    const turn = phone ? 1-Math.max(0,1-t/.2)**2 : smooth(t,.02,.32);
+    const sweep = smooth(t,phone ? .43 : .28,1);
     const sway = (1-.9*t)*(1-smooth(dive,0,.15));
-    const yaw = ((portrait ? .49 : .6)+.19*smooth(t,.02,.32))*(1-sweep)-.29*Math.sin(Math.PI*sweep)
-      +(rx*.08+intro*intro*.13)*sway+.25*Math.sin(Math.PI*smooth(dive,0,.39));
+    const yaw = ((portrait ? .49 : .6)+(phone ? .55 : .19)*turn)*(1-sweep)
+      -(phone ? .21 : .29)*Math.sin(Math.PI*sweep)+(rx*.08+intro*intro*.13)*sway
+      +(phone ? .34 : .25)*Math.sin(Math.PI*smooth(dive,0,phone ? .35 : .39));
     const pitch = (portrait ? .24 : .275)*(1-t)+.025*t-.125*arc+ry*.048*sway
-      +.366*smooth(dive,.052,.247)+1.115*smooth(dive,.334,.498);
+      -(phone ? .065*turn*(1-sweep) : 0)
+      +(phone ? .32*smooth(dive,.07,.25)+1.16*smooth(dive,.307,.493)
+              : .366*smooth(dive,.052,.247)+1.115*smooth(dive,.334,.498));
     const extent = Math.max(6.95,(portrait ? 7.1 : 7.25)/camera.aspect);
-    const close = Math.max(4.62/camera.aspect, portrait ? 1.68*height/zoomedHeight : 3.2);
+    const close = Math.max((phone ? 4.24 : 4.62)/camera.aspect, portrait ? 1.68*height/zoomedHeight : phone ? 2.92 : 3.2);
     const distance = (extent+(close-extent)*t-.39*arc)*camera.projectionMatrix.elements[5]/2;
     // Drop the sightline to the crema first. At the rim we are below the
     // outlets (1.80), above the lip (1.45), with the handle to camera left.
-    const lower = smooth(dive,0,.19);
-    const approach = smooth(dive,.026,.358);
-    const radius = distance*Math.pow(.56/distance,approach)*Math.pow(.285/.56,smooth(dive,.33,.502));
-    const y = (2.05+(portrait ? 1.4 : .84)*t-.29*arc)*(1-lower)+1.368*lower;
+    const lower = smooth(dive,0,phone ? .165 : .19);
+    const approach = phone ? smooth(dive,.038,.37) : smooth(dive,.026,.358);
+    const radius = distance*Math.pow(.56/distance,approach)*Math.pow(.285/.56,smooth(dive,phone ? .30 : .33,.502));
+    const y = (2.05+(portrait ? 1.4 : phone ? 1.12 : .84)*t-.29*arc)*(1-lower)+1.368*lower;
     const z = (.17+1.67*t)*(1-lower)+1.135*lower-.095*smooth(dive,.26,.458);
     const x = (-.34*(1-t)+.16*arc)*(1-lower);
     camera.position.set(x+Math.sin(yaw)*Math.cos(pitch)*radius, y+Math.sin(pitch)*radius, z+Math.cos(yaw)*Math.cos(pitch)*radius);
@@ -359,6 +406,7 @@ function createStage(box, select) {
     room(root.visible ? 1-smooth(progress,.4,.91) : 0,day,enabled ? clock : 0);
     if (orbit.paint(now,enabled,amount,view,portrait,rx,ry)) wake();
     if (latte.paint(now,enabled,finale,width,height)) wake();
+    gate();
     const area = height-crop;
     const controls = root.visible && dive<.045;
     let left=Infinity, right=-Infinity, bottom=Infinity, top=-Infinity;
@@ -376,8 +424,10 @@ function createStage(box, select) {
     } else announce('idle');
     for (let i=0;i<keys.length;i++) {
       const spot = spots[i];
-      spot.hidden = !controls;
-      if (!controls) continue;
+      if (!controls) {
+        if (!spot.hidden) spot.hidden = true;
+        continue;
+      }
       const key = keys[i];
       const travel = i===down ? .055 : i===selected ? .028 : i===hover ? .012 : 0;
       key.position.z = 1.84-travel;
@@ -391,9 +441,7 @@ function createStage(box, select) {
       right = Math.max(right,x+size*.56);
       bottom = Math.min(bottom,y-hitHeight*.56);
       top = Math.max(top,y+hitHeight*.56);
-      spot.style.width = `${size}px`;
-      spot.style.height = `${hitHeight}px`;
-      spot.style.transform = `translate(${x+(width-size)/2}px,${(area-hitHeight)/2-y}px)`;
+      hit(spot,x+width/2,area/2-y,size,hitHeight);
     }
     // Keep a usable tap target even when the gauge is foreshortened at the
     // opening angle. Expand it away from, never over, the story keys.
@@ -405,15 +453,18 @@ function createStage(box, select) {
       pos.project(camera);
       const x = Math.max((1+pos.x)*width/2,(width+size)/2+right+1);
       hit(dial,x,(1-pos.y)*height/2,size);
-    } else dial.hidden = true;
+    } else if (!dial.hidden) dial.hidden = true;
     if (amount>.9999 && view===0 && finale<.0001) {
       camera.updateMatrixWorld();
       pos.set(0,0,0).project(camera);
       hit(bean,(1+pos.x)*width/2,(1-pos.y)*height/2,Math.max(44,.29*Math.min(width,height)));
-    } else bean.hidden = true;
+    } else if (!bean.hidden) bean.hidden = true;
     if (root.visible && enabled) flight.paint(progress,dive,width,height,area,left,right,bottom,top);
     else flight.hide();
-    if (latte.needsCanvas()) renderer.render(scene,camera);
+    if (latte.needsCanvas()) {
+      viewport();
+      renderer.render(scene,camera);
+    }
     if (enabled && root.visible && phase!=='grind' && progress<.96) {
       pos.set(0,1.41,1.04).project(camera);
       const cx = (1+pos.x)*width/2, cy = (1-pos.y)*height/2;
@@ -422,12 +473,17 @@ function createStage(box, select) {
       if (upper < area) steam.place(cx,cy,(cy-upper)/90,1-smooth(progress,.78,.96));
       else steam.hide();
     } else steam.hide();
-    box.classList.add('live');
+    if (!box.classList.contains('live')) box.classList.add('live');
     if (intro || Math.abs(dx-rx)+Math.abs(dy-ry)>.001) wake();
   }
-  function reset() { dx = dy = 0; down = hover = -1; wake(); }
+  function reset() {
+    if (!dx && !dy && down===-1 && hover===-1) return;
+    dx = dy = 0;
+    down = hover = -1;
+    wake();
+  }
   box.addEventListener('pointermove',e => {
-    if (!enabled || e.pointerType==='touch') return;
+    if (!enabled || e.pointerType==='touch' || finale>=.5) return;
     const rect = box.getBoundingClientRect();
     dx = (e.clientX-rect.left)/rect.width*2-1;
     dy = (e.clientY-rect.top)/rect.height*2-1;
@@ -435,7 +491,8 @@ function createStage(box, select) {
   });
   box.addEventListener('pointerdown',e => {
     down = spots.indexOf(e.target);
-    if (enabled && e.target===canvas) {dx = -.8;dy = .8;}
+    if (enabled && finale<.5 && e.target===canvas) {dx = -.8;dy = .8;}
+    else if (down===-1) return;
     wake();
   });
   box.addEventListener('pointerleave',reset);
@@ -457,7 +514,7 @@ function createStage(box, select) {
   observer.observe(box);
   document.addEventListener('visibilitychange',visibility);
   canvas.addEventListener('webglcontextlost',e => {e.preventDefault();lost=true;visibility();box.classList.remove('live');});
-  canvas.addEventListener('webglcontextrestored',()=>{lost=false;bake=true;visibility();});
+  canvas.addEventListener('webglcontextrestored',()=>{lost=false;bake=true;reduced=null;visibility();});
   return {
     resize,
     light(daylight) {
@@ -468,24 +525,21 @@ function createStage(box, select) {
     replay(design='rosetta') { latte.replay(design); wake(); },
     foam() { return latte.foam(); },
     update(value,index,motion,finish=0,journey=0,mode=0,trim=0) {
+      if (last && value===progress && journey===dive && finish===finale && mode===view &&
+          index===selected && motion===enabled && trim===crop && !box.parentElement.style.visibility) return;
+      const traveling = value>0 && value<1 || journey>0 && journey<1 || finish>0 && finish<1;
+      if (restore && (!motion || !traveling)) {
+        clearTimeout(restore);
+        restore = 0;
+      } else if (traveling && phone && motion && visible && !lost && !document.hidden && canvas.width>width*1.35 &&
+          Math.abs(value-progress)+Math.abs(journey-dive)+Math.abs(finish-finale)>.002) {
+        clearTimeout(restore);
+        restore = setTimeout(restoreDetail,110);
+      }
       finale = finish;
       dive = journey;
       view = mode;
       crop = trim;
-      // Feather the moving image, not the projected HTML controls or the SVG
-      // portrait. The gate opens back up as soon as we enter the digital scene.
-      if (dive<=.52 && finale<.5) {
-        const feather = 3+3*smooth(value,.15,.8)+12*smooth(dive,0,.405);
-        // The cover is radial: fade the crema itself before switching cameras
-        // so no square corners can flash outside the iris, even in reverse.
-        const ink = dive<=.435 ? '#000' : `rgba(0,0,0,${Math.sqrt(1-smooth(dive,.435,.52))})`;
-        const ramp = `transparent,${ink} ${feather}%,${ink} ${100-feather}%,transparent`;
-        canvas.style.maskImage = `linear-gradient(90deg,${ramp}),linear-gradient(${ramp})`;
-        canvas.style.maskComposite = 'intersect';
-      } else {
-        canvas.style.maskImage = '';
-        canvas.style.maskComposite = '';
-      }
       enabled = motion;
       if (!enabled) reset();
       progress = value;

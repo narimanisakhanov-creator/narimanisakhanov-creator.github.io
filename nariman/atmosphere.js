@@ -24,7 +24,8 @@ function cafeAtmosphere(stage) {
   updateLight();
   // Two depth planes, distributed deterministically to avoid a new composition on reload.
   const dust=document.createDocumentFragment();
-  for(let i=0;i<32;i++) {
+  const count=matchMedia('(pointer:coarse)').matches ? 12 : 32;
+  for(let i=0;i<count;i++) {
     const mote=document.createElement('i');
     mote.style.cssText=`left:${(i*67)%100}%;top:${(i*43)%97}%;width:${i%5===0?3:1.6}px;animation-delay:-${i*1.79}s;animation-duration:${9+i%8}s`;
     dust.appendChild(mote);
