@@ -1,0 +1,137 @@
+dialog#demo {
+  width: min(94vw,800px);
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog#demo .demo-body {
+  --ink: #eefff6;
+  --body: #dcece5;
+  --accent: #94ebcd;
+  --paper: #0e2721;
+  --muted: #b6d2c9;
+  --rule: #a4d5c342;
+  --pad: clamp(16px,5vw,42px);
+  padding: 18px var(--pad) clamp(24px,4vw,36px);
+  color: var(--ink);
+  font-size: clamp(1rem,2.1vw,1.125rem);
+  line-height: 1.45;
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+}
+dialog#demo .demo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding-right: 50px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+dialog#demo .demo-tools {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  background: #255b516e;
+  border-radius: 40px;
+}
+dialog#demo .demo-tools button, dialog#demo .demo-action {
+  min-height: 44px;
+  padding: 0 clamp(12px,2.5vw,22px);
+  border-radius: 32px;
+  font-weight: 750;
+  color: var(--ink);
+}
+dialog#demo .demo-tools button[aria-pressed=true], dialog#demo .demo-action {
+  background: var(--accent);
+  color: var(--paper);
+}
+dialog#demo .demo-action {min-height: 50px; padding: 10px 24px; max-width: 100%}
+dialog#demo .demo-action[aria-busy=true] {cursor: progress}
+dialog#demo .demo-body :focus-visible {outline: 3px solid var(--ink); outline-offset: 3px}
+dialog#demo #demo-panel {display: grid; grid-template-columns: minmax(0,1fr); justify-items: start; gap: 16px; margin-top: 21px}
+dialog#demo h2 {max-width: none; font-size: clamp(1.8rem,5.5vw,2.65rem); line-height: 1.17}
+dialog#demo p {max-width: 62ch; font: inherit; color: var(--body)}
+dialog#demo p:empty {display: none}
+dialog#demo p.demo-note, dialog#demo .demo-copy p {color: var(--accent)}
+
+/* The numeric columns share the same alignment across the two ledgers. */
+dialog#demo .demo-ledger {width: 100%; font-variant-numeric: tabular-nums; background: #051c1d75; border-radius: 16px; padding: 6px clamp(4px,1vw,10px)}
+dialog#demo .demo-line {
+  display: grid;
+  grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) minmax(0,.92fr);
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px clamp(6px,2vw,18px);
+  text-align: right;
+}
+dialog#demo .demo-line span:first-child {text-align: left; display: flex; align-items: center; gap: 10px}
+dialog#demo .demo-columns {font-size: .9375rem; min-height: 40px; color: var(--muted); border-bottom: 1px solid var(--rule)}
+dialog#demo .demo-total {border-top: 1px dashed var(--rule); font-weight: 750; color: var(--accent)}
+dialog#demo :is(label,button).demo-line {border-radius: 10px; cursor: pointer; font-weight: 650}
+dialog#demo .demo-line:disabled {cursor: default; opacity: 1; color: var(--ink)}
+dialog#demo .demo-line[aria-pressed=true], dialog#demo label.demo-line:has(:checked) {
+  color: var(--accent);
+  background: #94ebcd1a;
+  box-shadow: inset 3px 0 var(--accent);
+}
+dialog#demo .demo-line input {flex: none; width: 18px; height: 18px; margin: 0; cursor: pointer; accent-color: var(--accent)}
+dialog#demo .demo-fields {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; width: 100%}
+dialog#demo .demo-field {display: grid; gap: 6px; width: 100%; font-weight: 650}
+dialog#demo .demo-field :is(input,select), dialog#demo .demo-copy textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #78a99d;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  background: #071d1e;
+  color-scheme: dark;
+}
+dialog#demo .demo-field input::placeholder {color: var(--muted); opacity: 1}
+dialog#demo .demo-field select {cursor: pointer}
+dialog#demo .demo-draft {display: grid; gap: 8px; width: 100%}
+dialog#demo .demo-draft blockquote {
+  margin: 0 0 10px;
+  border-left: 3px solid var(--accent);
+  padding: 4px 0 4px 16px;
+  font: 500 clamp(1.0625rem,2.5vw,1.25rem)/1.45 Literata,Georgia,serif;
+  letter-spacing: -.02em;
+}
+dialog#demo .demo-draft strong {color: var(--accent)}
+dialog#demo .demo-copy {display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; width: 100%}
+dialog#demo .demo-copy p {flex: 1 1 230px; font-size: 1rem}
+dialog#demo .demo-copy textarea {resize: vertical; min-height: 5em}
+@media (hover:hover) {
+  dialog#demo .demo-tools button[aria-pressed=false]:hover {background: var(--paper)}
+  dialog#demo .demo-action:hover {background: var(--ink)}
+  dialog#demo label.demo-line:hover, dialog#demo button.demo-line:enabled:hover {background: #94ebcd25}
+}
+@media (max-width: 640px) {
+  dialog#demo .demo-head {flex-direction: column; align-items: stretch; padding-right: 0}
+  dialog#demo .demo-head>span {padding-right: 52px; min-height: 40px; display: flex; align-items: center}
+  dialog#demo .demo-tools button {flex: 1 1 auto; padding: 0 7px}
+  dialog#demo #demo-panel {gap: 13px; margin-top: 16px}
+  dialog#demo .demo-action {width: 100%}
+  dialog#demo .demo-fields {gap: 10px}
+  dialog#demo .demo-field :is(input,select) {padding-inline: 9px}
+  dialog#demo .demo-line span:first-child {gap: 6px}
+  dialog#demo .demo-line {grid-template-columns: minmax(0,1.28fr) minmax(0,1fr) minmax(0,.92fr)}
+}
+@media (max-width: 410px) {
+  dialog#demo .demo-body {padding-inline: 12px}
+  dialog#demo .demo-fields {grid-template-columns: minmax(0,1fr)}
+  dialog#demo .demo-columns {font-size: .875rem}
+  dialog#demo .demo-line span:first-child {gap: 4px}
+  dialog#demo .demo-line {padding-inline: 5px}
+}
+@media (forced-colors:active) {
+  dialog#demo .demo-body button {border: 1px solid ButtonText}
+  dialog#demo .demo-body [aria-pressed=true] {border: 3px double Highlight}
+}

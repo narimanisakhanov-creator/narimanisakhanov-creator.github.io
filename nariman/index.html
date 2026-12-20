@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171411">
+  <title>От эспрессо до алгоритмов — Нариман Исаханов</title>
+  <meta name="description" content="Мой путь от бариста ВкусВилла до работы с командами кафе. Зачем я езжу в магазины, где всё хорошо, и какие инструменты делаю для работы с данными.">
+  <link rel="icon" href="nariman.webp">
+  <link rel="preload" href="vendor/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/literata.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="cafe.webp" as="image">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="demos.css">
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="machine.js"></script>
+  <script defer src="orbit.js"></script>
+  <script defer src="barista.js"></script>
+  <script defer src="grip.js"></script>
+  <script defer src="latte.js"></script>
+  <script defer src="room.js"></script>
+  <script defer src="stage.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="demos.js"></script>
+  <script defer src="postcard.js"></script>
+  <script defer src="atmosphere.js"></script>
+  <script defer src="page.js"></script>
+</head>
+<body id="top">
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="external" viewBox="0 0 24 24"><path d="M17 7l-10 10M8 7l9 0l0 9"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 5l0 14M18 13l-6 6M6 13l6 6"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M4 16v3q0 2 2 2h12q2 0 2-2v-3M12 3v12m-5-5 5 5 5-5"/></symbol>
+  </svg>
+  <!-- CC0: Poly Haven, Warm Bar (Greg Zaal / Jarod Guest) and Wood Table (Dimitrios Savva). -->
+  <div class="room" aria-hidden="true">
+    <div class="panorama"></div><div class="window-light"></div><div class="counter"></div>
+    <div class="shaft"></div><div class="dust"></div><div class="night"></div>
+  </div>
+  <header>
+    <div class="bar wrap">
+      <a class="signature" href="#top" aria-label="Нариман Исаханов, к началу"><img width="48" height="48" src="portrait.webp" alt="">Нариман Исаханов</a>
+      <a class="to-cup inline" href="#about">Обо мне</a>
+      <a class="to-cup inline" href="#projects">Проекты</a>
+      <a class="to-cup inline" href="#latte">Латте-арт</a>
+      <button id="sound" class="inline" type="button" role="switch" aria-checked="false" aria-label="Звук кофейни" title="Звук кофейни" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg><span>Звук</span>
+      </button>
+      <button id="motion" type="button" role="switch" aria-label="Анимация" aria-checked="false" hidden><span class="motion-label">Анимация</span><span class="track"></span></button>
+      <a class="inline" href="https://github.com/narimanisakhanov-creator">GitHub<svg aria-hidden="true"><use href="#external"/></svg></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="name">
+      <div class="copy">
+        <h1 id="name">От эспрессо<br><span>до алгоритмов.</span></h1>
+        <p>Я Нариман. Начинал за кофейной стойкой ВкусВилла. Теперь помогаю командам кафе и пишу для них код.</p>
+        <div class="links">
+          <a class="primary" href="#about">Моя история<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="inline" href="https://teletype.in/@vnutrivv/mMImvzbxgJk">Интервью<svg aria-hidden="true"><use href="#external"/></svg></a>
+        </div>
+        <button class="inline still-story" type="button" data-story="dial" aria-haspopup="dialog" hidden>История с конкурса бариста</button>
+      </div>
+    </section>
+    <div class="stage">
+      <div id="machine">
+        <img id="poster" alt="" src="machine.webp" fetchpriority="high">
+        <img id="latte-poster" alt="" src="latte.webp" loading="lazy">
+        <img id="orbit-poster" alt="" src="orbit.webp" loading="lazy">
+        <canvas aria-hidden="true"></canvas>
+        <canvas id="still-cup" width="800" height="800" hidden aria-hidden="true"></canvas>
+        <button type="button" class="dial-hit secret" data-story="dial" aria-label="Манометр: история с конкурса бариста" aria-haspopup="dialog" hidden></button>
+        <button type="button" class="bean-hit secret" data-story="bean" aria-label="Кофейное зерно: история о команде" aria-haspopup="dialog" hidden></button>
+        <span class="key"></span><span class="key"></span><span class="key"></span>
+      </div>
+    </div>
+    <section id="about" aria-labelledby="morning" tabindex="-1">
+      <div class="portrait">
+        <div class="halo" aria-hidden="true"></div>
+        <img src="portrait.webp" width="640" height="640" alt="Нариман Исаханов с микрофоном">
+        <span aria-hidden="true">Нариман Исаханов</span>
+      </div>
+      <div class="copy">
+        <h2 id="morning">«Доброе утро, Нариман!»</h2>
+        <p>А дальше обычно: «Нам срочно нужно что-то заменить, заказать…»</p>
+        <p>Если утром мне так пишут из кафе, значит, день будет удачным. Иногда даже грустно, когда никто ничего не просит.</p>
+        <a class="primary" href="#story">С чего я начинал<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+    <section id="story" aria-label="Моя история" tabindex="-1">
+      <div class="copy">
+        <div class="choices" role="group" aria-label="Выбери главу" hidden>
+          <button type="button" aria-pressed="true" aria-controls="coffee">Кофе</button>
+          <button type="button" aria-pressed="false" aria-controls="people">Команда</button>
+          <button type="button" aria-pressed="false" aria-controls="code">Код</button>
+        </div>
+        <div aria-live="polite" aria-atomic="true" class="chapters">
+          <article id="coffee">
+            <h2>Я тоже стоял за стойкой</h2>
+            <p>Первые восемь месяцев во ВкусВилле я варил кофе. Потом стал старшим продавцом, тренером, а ещё два года провёл в Школе бариста.</p>
+            <p>Когда я уходил из Школы, обучил стажёра Витю. Потом прихожу в гости, а Витя уже менеджер. Теперь мне самому интересно, чему там учат.</p>
+            <button type="button" class="next inline" hidden>Как я работаю с командой<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </article>
+          <article id="people">
+            <h2>Заехать, чтобы похвалить</h2>
+            <p>Легко запомнить, куда нужно срочно ехать и что исправлять. А как быть с теми, у кого всё в порядке?</p>
+            <div class="photo-line">
+              <button type="button" class="photos" aria-label="Сменить фото награждения" disabled><img src="award.webp" width="476" height="476" alt="Вручаем грамоту. Фото из интервью ВнутриВВ"><img src="team.webp" width="476" height="395" alt="Вручаем кубок и грамоту в магазине. Фото из интервью ВнутриВВ"></button>
+              <p>К ним тоже приезжаю. Иногда с кубком за продажи авторских напитков. А иногда просто сказать ребятам, что заметил их работу.</p>
+            </div>
+            <button type="button" class="next inline" hidden>Зачем я пишу код<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </article>
+          <article id="code">
+            <h2>Одна строчка в письме</h2>
+            <p>Представь: в магазине прошла проверка. В таблице замечаний нет. Открываешь письмо, а там как раз то, что нужно исправить.</p>
+            <p>Мне важно, чтобы ребята в кафе узнали об этом сразу. Поэтому в дашборде я сверяю отчёты с письмами, а для работы с таблицами сделал свой инструмент.</p>
+          </article>
+        </div>
+        <div class="links story-links">
+          <a class="primary" href="#projects">Мои проекты<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="back inline" href="#top">К началу<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+    <section id="projects" aria-label="Масштаб работы и проекты" tabindex="-1">
+      <div class="copy">
+        <div class="choices" role="group" aria-label="Что показать в 3D" hidden>
+          <button type="button" aria-pressed="true" aria-controls="network">Кафе</button>
+          <button type="button" aria-pressed="false" aria-controls="dashboard">Дашборд</button>
+          <button type="button" aria-pressed="false" aria-controls="editor">Excel</button>
+        </div>
+        <div aria-live="polite" aria-atomic="true" class="chapters">
+          <article id="network">
+            <h2><strong>115</strong> магазинов</h2>
+            <p>За каждой точкой — команда кафе, которой я помогал в Москве и Подмосковье в августе 2025 года.</p>
+            <p>Кому-то нужен второй питчер. У кого-то не получается молочная пенка. Как не потерять ни один такой разговор?</p>
+            <button type="button" class="inline demo-link" data-demo="assistant" aria-haspopup="dialog" hidden>Из сообщения в задачу для ИИ<svg aria-hidden="true"><use href="#external"/></svg></button>
+            <button class="inline still-story" type="button" data-story="bean" aria-haspopup="dialog" hidden>История о кубке</button>
+            <button type="button" class="next inline" hidden>От разговора к данным<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </article>
+          <article id="dashboard">
+            <h2>Проверки кафе</h2>
+            <p>У меня есть отчёт за неделю и письма по отдельным магазинам. В дашборде я собираю замечания вместе, чтобы видеть, что осталось исправить.</p>
+            <button type="button" class="inline demo-link" data-demo="audit" aria-haspopup="dialog" hidden>Сверить письмо с отчётом<svg aria-hidden="true"><use href="#external"/></svg></button>
+            <button type="button" class="next inline" hidden>Как я работаю с Excel<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </article>
+          <article id="editor">
+            <h2 lang="en">XLSX Editor</h2>
+            <p>Чтобы ответить коллеге, иногда нужна одна строка из большой таблицы. Я сделал расширение для Orca: ввожу название магазина и копирую продажи, выручку или план.</p>
+            <button type="button" class="inline demo-link" data-demo="xlsx" aria-haspopup="dialog" hidden>Попробовать поиск в таблице<svg aria-hidden="true"><use href="#external"/></svg></button>
+            <a class="inline" href="https://narimanisakhanov-creator.github.io/#workbook">Посмотреть пример<svg aria-hidden="true"><use href="#external"/></svg></a>
+            <a class="inline" href="https://github.com/narimanisakhanov-creator/orca-xlsx-editor">Код на GitHub<svg aria-hidden="true"><use href="#external"/></svg></a>
+          </article>
+        </div>
+        <div class="links story-links">
+          <a class="primary" href="#latte">Латте-арт<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="back inline" href="#story">К истории<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+    <section id="latte" aria-labelledby="cup-title" tabindex="-1">
+      <div class="copy">
+        <h2 id="cup-title">А кофе я всё так же люблю.</h2>
+        <p>В кофейне до сих пор смотрю, как бариста держит питчер. Какой рисунок тебе налить?</p>
+        <div class="choices designs" role="group" aria-label="Рисунок на пенке" hidden>
+          <button type="button" data-design="rosetta" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m0 13Q5 16 3 10m9 7q7-1 9-7m-9 2Q7 11 5 6m7 6q5-1 7-6M12 8Q9 7 9 3m3 5q3-1 3-5"/></svg>Розетта</button>
+          <button type="button" data-design="heart" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C9 17 2 14 2 8a5.5 5.5 0 0110-3 5.5 5.5 0 0110 3c0 6-7 9-10 13Z"/></svg>Сердце</button>
+          <button type="button" data-design="tulip" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6m0 2Q4 17 3 9q7 1 9 6 2-5 9-6-1 8-9 8Zm0-6Q6 7 12 2q6 5 0 9Z"/></svg>Тюльпан</button>
+        </div>
+        <p class="hand" aria-live="polite" aria-atomic="true">Этот кофе для тебя.</p>
+        <form id="order" hidden>
+          <label for="guest">Как тебя зовут?</label>
+          <div class="order-row">
+            <input id="guest" type="text" autocomplete="off" placeholder="Твоё имя" maxlength="32" enterkeyhint="done">
+            <button class="primary" type="submit" id="replay">Налить ещё</button>
+          </div>
+        </form>
+        <div class="links last-links">
+          <button id="souvenir" class="inline" type="button" aria-haspopup="dialog" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M13 4v16M5 10h5m-5 4h3m8-6h3v3h-3z"/></svg>Открытка</button>
+          <a class="back inline" href="#top">К началу<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="memory" aria-labelledby="memory-title">
+    <button class="close-dialog" type="button" aria-label="Закрыть историю" autofocus><svg aria-hidden="true"><use href="#cross"/></svg></button>
+    <div class="memory-photo"><img src="nariman.webp" alt="" width="280" height="280"></div>
+    <div class="memory-text">
+      <h2 id="memory-title"></h2>
+      <p></p>
+      <a class="inline" href="https://teletype.in/@vnutrivv/mMImvzbxgJk">Интервью целиком<svg aria-hidden="true"><use href="#external"/></svg></a>
+    </div>
+  </dialog>
+  <dialog id="demo" aria-label="Попробовать инструменты">
+    <button class="close-dialog" type="button" aria-label="Закрыть демонстрацию" autofocus><svg aria-hidden="true"><use href="#cross"/></svg></button>
+    <div class="demo-body"></div>
+  </dialog>
+  <dialog id="postcard" aria-label="Твоя кофейная открытка">
+    <canvas width="1080" height="1350" role="img" aria-label="Именная открытка"></canvas>
+    <div class="card-actions">
+      <a class="primary" download="coffee-from-nariman.png" hidden>Сохранить PNG<svg aria-hidden="true"><use href="#save"/></svg></a>
+      <p role="status"></p>
+      <button class="close-dialog" type="button" aria-label="Закрыть открытку" autofocus><svg aria-hidden="true"><use href="#cross"/></svg></button>
+    </div>
+  </dialog>
+</body>
+</html>
