@@ -197,7 +197,7 @@ dialog::backdrop {background:#080b09bd;backdrop-filter:blur(8px)}
   header {background:linear-gradient(#100d09dd,transparent)}
   .bar {font-size:14px;gap:14px}
   .signature {font-size:clamp(19px,5vw,25px);gap:7px}
-  .to-cup,.motion-label {display:none}
+  .to-cup {display:none}
   #about h2 {font-size:clamp(34px,9vw,54px)}
   #about .copy>*+* {margin-top:2.4svh}
   .portrait,[data-motion] .portrait {top:var(--bar);right:0;width:100%;height:var(--view);z-index:2;overflow:hidden}
@@ -305,14 +305,15 @@ dialog::backdrop {background:#080b09bd;backdrop-filter:blur(8px)}
 @media(max-width:390px){.bar {gap:6px}.signature img {width:31px;height:31px}.bar .signature {font-size:17px}.bar>.inline:last-child svg {display:none}.designs button {font-size:13px}}
 @media(max-width:345px){.signature img {display:none}.bar {font-size:12px}}
 @media(max-width:540px){
-  #motion {min-width:40px;justify-content:center}
+  .bar .signature span {white-space:normal;max-width:5.2em}
+  #motion {flex-direction:column;gap:3px;justify-content:center;font-size:11px;line-height:1;font-weight:750;color:var(--accent)}
   #motion .track {width:38px}
   #motion[aria-checked=true] .track::after {transform:translateX(18px)}
   #motion[aria-checked=false] .track {background:#8c857a}
   #motion[aria-checked=false] .track::after {background:#fffaf0}
 }
 @media(min-width:541px) and (max-width:700px) and (orientation:landscape),(min-width:460px) and (max-height:430px) and (max-width:540px){.designs {gap:0;padding:2px}.designs button {font-size:12px;padding:0 6px}.last-links {flex-wrap:wrap}.demo-link {font-size:14px}}
-@media(max-height:500px){#postcard {width:min(86vw,350px)}.bar .motion-label {display:none}}
+@media(max-height:500px){#postcard {width:min(86vw,350px)}}
 @media(max-width:700px){.order-row {gap:8px}#replay {font-size:14px;padding:0 14px;min-height:46px}}
 @media(max-height:430px) and (min-width:460px){.order-row {align-items:start;flex-direction:column}#guest {width:100%}.portrait span {font-size:24px}#network strong {font-size:57px}}
 @media(prefers-reduced-motion:reduce){:root:not([data-motion=on]){scroll-behavior:auto}}
