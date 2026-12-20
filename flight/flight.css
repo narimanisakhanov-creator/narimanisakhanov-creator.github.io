@@ -51,6 +51,8 @@ i {width:1.32em;aspect-ratio:1;display:inline-block;background:currentColor;mask
 .horizon::before,.horizon::after {content:"";position:absolute;inset:0}
 .horizon::before {background:url(coast.svg) 63% 47%/cover;transform:scale(var(--lens,1)) translateX(var(--pan,0%));opacity:var(--coast,1)}
 .horizon::after {background:#061323;opacity:var(--shade,.52)}
+html[data-motion=on] .horizon::before {will-change:transform}
+html[data-motion=on] .horizon::after {will-change:opacity}
 #switches {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .solid-keys :is(.orbit img,.keycap,.keyring img) {opacity:0;transition:none;transform:none;filter:none}
 .solid-keys .orbit a:active {transform:none}
@@ -111,7 +113,7 @@ b {color:var(--text);font-weight:750}
 }
 .orbit a:active img {transform:translateY(6px) scale(.93);transition-duration:.08s}
 .universe {position:relative;overflow:clip}
-.route {position:sticky;top:max(env(safe-area-inset-top),18px);z-index:1;display:flex;margin-inline:auto;align-items:center;width:fit-content;max-width:96vw;padding:5px;background:#0a1324da;border:1px solid #ffffff30;border-radius:42px;backdrop-filter:blur(18px);box-shadow:0 10px 36px #07111c57}
+.route {position:sticky;top:max(env(safe-area-inset-top),18px);z-index:1;display:flex;margin-inline:auto;align-items:center;width:fit-content;max-width:96vw;padding:5px;background:#0a1324f5;border:1px solid #ffffff30;border-radius:42px;box-shadow:0 10px 36px #07111c57}
 .route a {padding-inline:clamp(12px,1.3vw,24px);border-radius:50px;gap:0;display:block;line-height:44px;font-size:14px;transition:background .3s,color .3s}
 .route a:first-child {display:grid;place-items:center;padding:0;width:48px;color:var(--sun)}
 .route img {width:29px;height:29px;vertical-align:middle;margin:-2px 6px 0 -4px}
@@ -155,9 +157,9 @@ code {font-size:.92em;color:var(--text)}
     .world>.wrap:first-child>:not(.story) {animation:approach linear both;animation-timeline:--pass;animation-range:entry 0% exit 100%}
     #about {animation:landing linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
     @keyframes approach {
-      from {opacity:0;transform:translateY(68px) scale(.84)}
-      24%,76% {opacity:1;transform:none}
-      to {opacity:0;transform:translateY(-54px) scale(1.07)}
+      from {opacity:.25;transform:translateY(28px)}
+      21%,79% {opacity:1;transform:none}
+      to {opacity:.25;transform:translateY(-24px)}
     }
     @keyframes landing {from {opacity:.18} to {opacity:1}}
   }

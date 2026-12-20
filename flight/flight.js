@@ -20,7 +20,7 @@
     if (active && visible && !document.hidden && !raf) raf = requestAnimationFrame(tick);
   }
   function draw() {
-    if (render && position < .77) render(position,elapsed,portrait,tilt);
+    if (render && position < .72) render(position,elapsed,portrait,tilt);
   }
   function resize() {
     const w=sky.clientWidth, h=sky.clientHeight;
@@ -74,7 +74,7 @@
     }
     tilt += (desiredTilt-tilt)*(1-Math.exp(-dt*6));
     draw();
-    if (position !== target || (render && position < .77)) schedule();
+    if (position !== target || (render && position < .72)) schedule();
     else previous=0;
   }
   function scroll() {
@@ -179,40 +179,29 @@
   // Carry the selected key into its demo. Continuous scrolling remains native.
   const mapImage = id => atlas.querySelector(`a[href="#${id}"] img`);
   const routeImage = id => route.querySelector(`a[href="#${id}"] img`);
-  const updateMap = () => {
-    if (!active) return;
-    position = target = clamp(scrollY / distance);
-    draw();
-    typography();
-    schedule();
-  };
   function fly(link) {
     const destination = document.getElementById(link.hash.slice(1));
     const toMap = destination.id === 'projects';
     const selected = route.querySelector('[aria-current]')?.hash;
     const current = link.closest('.world') || worlds.find(w => selected === '#' + w.id);
     const world = destination.closest('.world');
+    let i, source, end;
     if (toMap && link.closest('#about')) {
-      const group=link.closest('.keyring');
-      if (!group) return false;
-      const clicked=group.querySelector('img:hover') || group.firstElementChild;
-      const i=Array.prototype.indexOf.call(group.children,clicked);
-      switches.travel(i,clicked,mapImage(worlds[i].id));
+      const group=document.querySelector('.keyring');
+      source=group.querySelector('img:hover') || group.firstElementChild;
+      i=Array.prototype.indexOf.call(group.children,source);
+      end=mapImage(worlds[i].id);
     } else if (toMap && current) {
-      const key=current.querySelector('.keycap');
-      const source=key.getBoundingClientRect().bottom<route.getBoundingClientRect().bottom ? routeImage(current.id) : key;
-      switches.travel(worlds.indexOf(current),source,mapImage(current.id));
+      i=worlds.indexOf(current);
+      source=current.querySelector('.keycap');
+      if (source.getBoundingClientRect().bottom<route.getBoundingClientRect().bottom) source=routeImage(current.id);
+      end=mapImage(current.id);
     } else if (world) {
-      const source=link.closest('.orbit') ? link.querySelector('img') : routeImage(world.id);
-      switches.travel(worlds.indexOf(world),source,world.querySelector('.keycap'));
+      i=worlds.indexOf(world);
+      source=link.closest('.orbit') ? link.querySelector('img') : routeImage(world.id);
+      end=world.querySelector('.keycap');
     } else return false;
-    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-    destination.scrollIntoView({behavior:'instant', block:'start'});
-    destination.focus({preventScroll:true});
-    updateMap();
-    const panel=world?.querySelector('.wrap') || atlas;
-    panel.animate([{opacity:.18,translate:'0 24px'},{opacity:1,translate:'none'}],{duration:420,easing:'ease-out'});
-    return true;
+    return switches.travel(i,source,end,destination,link.hash);
   }
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href^="#"]');

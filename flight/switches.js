@@ -2,7 +2,8 @@
 window.createSwitches = (stage, worlds) => {
   const canvas = document.getElementById('switches');
   const horizon = document.querySelector('.horizon');
-  const gl = canvas.getContext('webgl2', {alpha:true, antialias:true, premultipliedAlpha:true});
+  // The glyph shader already smooths its edges. Avoid a full-screen MSAA resolve per scroll frame.
+  const gl = canvas.getContext('webgl2', {alpha:true, antialias:false, premultipliedAlpha:true});
   const maps = [...stage.querySelectorAll('.orbit img')];
   const demos = worlds.map(world => world.querySelector('.keycap'));
   const finale = [...document.querySelectorAll('.keyring img')];
@@ -10,11 +11,15 @@ window.createSwitches = (stage, worlds) => {
   const smooth = x => { const t=clamp(x); return t*t*(3-2*t); };
   const mix = (a,b,t) => a+(b-a)*t;
   const sides = [-1,1,-1,1];
+  const main=document.querySelector('main');
+  const keys=[...maps,...demos,...finale];
+  const poses=new Map(keys.map(img=>[img,{lift:0,x:0,y:0}]));
   const sky=stage.querySelector('.sky');
   let skyHeight, skyTop, portrait;
   let model, active=false, position=0, ratio, frame=0, last=0, dirty=false;
   let flight=null, hover=null, down=null, releaseAt=0, dx=0, dy=0, pulse=0;
   let worldStart=0, worldLength=1;
+  let paintedPosition=-1, paintedScroll=-1;
 
   function schedule() {
     if (active && !frame && !document.hidden) frame=requestAnimationFrame(paint);
@@ -39,7 +44,7 @@ window.createSwitches = (stage, worlds) => {
   canvas.addEventListener('webglcontextlost',event=>{
     event.preventDefault();
     model=null;
-    flight=null;
+    cancel();
     sync();
   });
   canvas.addEventListener('webglcontextrestored',initialize);
@@ -47,13 +52,14 @@ window.createSwitches = (stage, worlds) => {
     const area=worlds[0].parentElement.getBoundingClientRect();
     worldStart=area.top+scrollY;
     worldLength=area.height;
+    paintedPosition=-1;
     schedule();
   }
   function resize() {
     skyHeight=sky.clientHeight;
     skyTop=sky.offsetTop;
     portrait=getComputedStyle(sky).getPropertyValue('--follow').trim()==='1';
-    ratio=Math.min(devicePixelRatio,2,Math.sqrt(2350000/(innerWidth*innerHeight)));
+    ratio=Math.min(devicePixelRatio,2,Math.sqrt(1450000/(innerWidth*innerHeight)));
     const width=Math.round(innerWidth*ratio), height=Math.round(innerHeight*ratio);
     if (model && (canvas.width!==width || canvas.height!==height)) {
       canvas.width=width;
@@ -71,12 +77,11 @@ window.createSwitches = (stage, worlds) => {
     model(i,x*ratio,y*ratio,size*ratio,pitch,yaw,roll,press,glow,alpha);
     dirty=true;
   }
-  function dock(img,i,mode) {
-    if (flight?.end===img) return;
+  function dock(img,i,mode,dt) {
+    if (flight && (flight.end===img || flight.source===img)) return;
     const b=img.getBoundingClientRect();
     let x=b.left+b.width/2, y=b.top+b.height/2, size=b.width;
     const sign=sides[i];
-    const hot=hover===img || img.parentElement.matches(':focus-visible');
     let pitch=.56, yaw=sign*.14, roll=sign*.04, glow=.2, alpha=1;
     if (mode==='map') {
       const t=smooth((position-.465-i*.037)/.34), arc=Math.sin(t*Math.PI);
@@ -85,19 +90,19 @@ window.createSwitches = (stage, worlds) => {
       x=mix(startX,x,t)+sign*arc*Math.min(55,innerWidth*.064);
       y=mix(startY,y,t)+arc*size*(i%2 ? .29 : -.34);
       size*=.08+.92*t+.16*arc;
-      pitch+=1.13*(1-t);
-      yaw+=sign*2.9*(1-t);
-      roll+=sign*1.3*(1-t);
+      pitch+=.64*(1-t)-.23*arc;
+      yaw+=sign*1.46*(1-t);
+      roll+=sign*.83*(1-t);
       glow+=.68*arc;
       alpha=clamp(t*6);
     } else if (mode==='demo') {
       if (b.bottom<0 || b.top>innerHeight) return;
       const travel=clamp(y/innerHeight);
       const entry=smooth((travel-.39)/.61), exit=smooth((.18-travel)/.21);
-      pitch+=entry*.76-exit*.44;
-      yaw+=sign*(entry*1.8-exit*1.25);
-      roll+=sign*(entry*.58-exit*.4);
-      size*=1-.32*entry-.28*exit;
+      pitch+=entry*.32-exit*.27;
+      yaw+=sign*(entry*.76-exit*.62);
+      roll+=sign*(entry*.32-exit*.22);
+      size*=1-.17*entry-.15*exit;
       glow+=.48*(entry+exit);
       alpha=smooth((b.bottom-44)/Math.min(96,b.height)) * smooth((innerHeight-b.top)/b.height);
     } else {
@@ -111,19 +116,29 @@ window.createSwitches = (stage, worlds) => {
       glow+=.48*(1-join);
     }
     const press=down===img ? pulse : 0;
-    if (hot) {
-      pitch+=dy*.24;
-      yaw+=dx*.36;
-      y-=size*.038;
-      glow+=.4;
-    }
+    const pose=poses.get(img);
+    const hot=hover===img && !flight;
+    const lift=hot || img.parentElement.matches(':focus-visible') ? 1 : 0;
+    const tx=hot ? dx : 0, ty=hot ? dy : 0;
+    const k=1-Math.exp(-dt*19);
+    pose.lift=mix(pose.lift,lift,k);
+    pose.x=mix(pose.x,tx,k);
+    pose.y=mix(pose.y,ty,k);
+    if (Math.abs(lift-pose.lift)+Math.abs(tx-pose.x)+Math.abs(ty-pose.y)>.006) schedule();
+    pitch+=pose.y*.21;
+    yaw+=pose.x*.31;
+    y-=size*.038*pose.lift;
+    glow+=.4*pose.lift;
+    if (flight?.cut) alpha*=flight.opacity;
     draw(i,x,y,size,pitch,yaw,roll,press,Math.min(1,glow+press*.5),alpha);
   }
-  function paint(now) {
-    frame=0;
-    if (!active || document.hidden) return;
-    const through=clamp((scrollY-worldStart+innerHeight*.5)/worldLength);
-    const landing=smooth((scrollY-worldStart-worldLength+innerHeight)/innerHeight);
+  function background() {
+    const y=flight?.cut ? mix(flight.origin,flight.target,smooth(flight.u)) : scrollY;
+    if (paintedPosition===position && paintedScroll===y) return;
+    paintedPosition=position;
+    paintedScroll=y;
+    const through=clamp((y-worldStart+innerHeight*.5)/worldLength);
+    const landing=smooth((y-worldStart-worldLength+innerHeight)/innerHeight);
     const dusk=smooth((position-.47)/.3);
     const poster=!sky.classList.contains('model');
     horizon.style.setProperty('--coast',poster ? smooth((position-.49)/.23) : 1);
@@ -137,14 +152,22 @@ window.createSwitches = (stage, worlds) => {
       horizon.style.removeProperty('--view');
       horizon.style.removeProperty('--sun-x');
     }
-    const entering=smooth((scrollY-worldStart+innerHeight)/innerHeight);
+    const entering=smooth((y-worldStart+innerHeight)/innerHeight);
     horizon.style.setProperty('--shade',.43*dusk+.25*entering-.29*landing);
     horizon.style.setProperty('--lens',1+.13*position+.05*Math.sin(through*Math.PI));
     horizon.style.setProperty('--pan',`${-4.8*through}%`);
-    if (!model) return;
+  }
+  function paint(now) {
+    frame=0;
+    if (!active || document.hidden) return;
+    if (flight) advance(now);
+    if (!model || (position<.46 && scrollY<worldStart-innerHeight && !flight)) {
+      if (model && dirty) clear();
+      background();
+      return;
+    }
     if (dirty) clear();
-    if (position<.46 && scrollY<worldStart-innerHeight && !flight) return;
-    const dt=Math.min(.06,(now-last)/1000);
+    const dt=Math.min(.035,(now-last)/1000);
     last=now;
     if (down) {
       const pressed=now<releaseAt;
@@ -153,40 +176,78 @@ window.createSwitches = (stage, worlds) => {
       else if (!pressed || pulse<.99 || Number.isFinite(releaseAt)) schedule();
     }
     for (let i=0;i<4;i++) {
-      if (position>.46 && scrollY<worldStart) dock(maps[i],i,'map');
-      if (scrollY+innerHeight>worldStart) dock(demos[i],i,'demo');
-      if (landing>0) dock(finale[i],i,'end');
+      if (position>.46 && scrollY<worldStart) dock(maps[i],i,'map',dt);
+      if (scrollY+innerHeight>worldStart) dock(demos[i],i,'demo',dt);
+      if (scrollY+innerHeight>worldStart+worldLength) dock(finale[i],i,'end',dt);
     }
     if (flight) {
-      const {i,from,end,start}=flight;
-      const b=end.getBoundingClientRect();
-      const u=clamp((now-start)/690), t=smooth((u-.1)/.9), arc=Math.sin(t*Math.PI);
-      const x=mix(from.left+from.width/2,b.left+b.width/2,t);
-      const y=mix(from.top+from.height/2,b.top+b.height/2,t)-arc*Math.min(68,innerHeight*.09);
-      const size=mix(from.width,b.width,t)*(1+.23*arc);
-      draw(i,x,y,size,.56-.39*arc,sides[i]*(.14+arc*.95),sides[i]*(.04+arc*.65),1-smooth(u*4),1-.8*t);
-      if (u===1) flight=null;
+      const {i,from,to,u,fromLift,fromX,fromY}=flight;
+      const t=smooth(u), arc=Math.sin(t*Math.PI);
+      const x=mix(from.left+from.width/2,to.left+to.width/2,t);
+      const y=mix(from.top+from.height/2-fromLift,to.top+to.height/2,t)-arc*Math.min(48,innerHeight*.065);
+      const size=mix(from.width,to.width,t)*(1+.12*arc);
+      draw(i,x,y,size,.56-.24*arc+fromY*(1-t),sides[i]*(.14+arc*.52)+fromX*(1-t),sides[i]*(.04+arc*.24),1-smooth(u*4),1-.8*t);
       schedule();
     }
+    background();
   }
   function cancel() {
-    if (flight) {flight=null; schedule();}
+    if (!flight) return;
+    if (flight.cut) main.style.removeProperty('opacity');
+    flight=null;
+    schedule();
   }
-  function travel(i,source,end) {
-    if (!active || !model || !source || !end) return;
+  // Adjacent sections share the key's clock. Skip intervening sections behind
+  // a brief dissolve for long routes, leaving the travelling key in view.
+  function advance(now) {
+    const f=flight;
+    // Don't jump halfway across the screen after a delayed frame.
+    const u=f.u=clamp(f.u+Math.max(0,Math.min(45,now-f.last))/f.duration);
+    f.last=now;
+    if (f.cut) {
+      f.opacity=smooth(Math.abs(u*2-1));
+      main.style.opacity=f.opacity;
+      if (u>=.5 && !f.crossed) {
+        scrollTo({top:f.target,behavior:'instant'});
+        f.crossed=true;
+      }
+    } else {
+      scrollTo({top:mix(f.origin,f.target,smooth(u)),behavior:'instant'});
+    }
+    if (u===1) {
+      cancel();
+      f.destination.focus({preventScroll:true});
+    }
+  }
+  function travel(i,source,end,destination,hash) {
+    if (!active || !model || !source || !end) return false;
+    cancel();
     const from=source.getBoundingClientRect();
-    if (from.bottom<=0 || from.top>=innerHeight) return;
-    flight={i,from,end,start:performance.now()};
+    if (!from.width || from.bottom<=0 || from.top>=innerHeight) return false;
+    const origin=scrollY;
+    const target=Math.min(document.documentElement.scrollHeight-innerHeight,origin+destination.getBoundingClientRect().top);
+    const delta=target-origin;
+    const rect=end.getBoundingClientRect();
+    const to={left:rect.left,top:rect.top-delta,width:rect.width,height:rect.height};
+    const cut=Math.abs(delta)>innerHeight*1.65;
+    const pose=poses.get(source);
+    flight={i,source,from,to,end,destination,origin,target,cut,opacity:1,width:canvas.clientWidth,
+      last:performance.now(),u:0,duration:cut?560:620,fromLift:(pose?.lift||0)*from.width*.038,
+      fromX:(pose?.x||0)*.31,fromY:(pose?.y||0)*.21};
+    const arrival=poses.get(end);
+    arrival.lift=arrival.x=arrival.y=0;
+    if (location.hash!==hash) history.pushState(null,'',hash);
     hover=down=null;
     pulse=0;
     schedule();
+    return true;
   }
   function release() {
     if (!down) return;
     releaseAt=performance.now()+85;
     schedule();
   }
-  for (const img of [...maps,...demos,...finale]) {
+  for (const img of keys) {
     const hit=maps.includes(img) ? img.parentElement : img;
     hit.addEventListener('pointermove',event=>{
       if (!active || !model || !event.isPrimary) return;
@@ -210,10 +271,23 @@ window.createSwitches = (stage, worlds) => {
   window.addEventListener('pointerup',release);
   window.addEventListener('pointercancel',release);
   window.addEventListener('blur',release);
-  for (const event of ['wheel','touchstart','resize','popstate']) window.addEventListener(event,cancel,{passive:true});
-  document.addEventListener('visibilitychange',schedule);
+  for (const event of ['wheel','pointerdown','touchstart','popstate']) window.addEventListener(event,cancel,{passive:true});
+  window.addEventListener('keydown',event=>{
+    if (flight && ['Tab','Escape','PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(event.key)) cancel();
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if (document.hidden && flight) {
+      scrollTo({top:flight.target,behavior:'instant'});
+      flight.destination.focus({preventScroll:true});
+      cancel();
+    }
+    schedule();
+  });
   document.addEventListener('scroll',schedule,{passive:true});
-  window.addEventListener('resize',resize);
+  window.addEventListener('resize',()=>{
+    if (flight && Math.abs(canvas.clientWidth-flight.width)>1) cancel();
+    resize();
+  });
   const observer=new ResizeObserver(measure);
   observer.observe(stage.parentElement);
   observer.observe(worlds[0].parentElement);
@@ -222,13 +296,14 @@ window.createSwitches = (stage, worlds) => {
   return {
     configure(enabled) {
       active=enabled;
-      flight=down=hover=null;
+      cancel();
+      down=hover=null;
       pulse=0;
       if (!active) horizon.removeAttribute('style');
       resize();
       sync();
     },
-    update(progress) {position=progress; schedule();},
+    update(progress) {position=progress; paintedPosition=-1; schedule();},
     travel
   };
 };

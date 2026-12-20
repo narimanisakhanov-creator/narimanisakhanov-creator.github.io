@@ -156,7 +156,7 @@
     }
     width = canvas.clientWidth;
     height = canvas.clientHeight;
-    const scale = Math.min(devicePixelRatio, 2, Math.sqrt(4000000 / (width * height)));
+    const scale = Math.min(devicePixelRatio, 1.5, Math.sqrt(1280000 / (width * height)));
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
