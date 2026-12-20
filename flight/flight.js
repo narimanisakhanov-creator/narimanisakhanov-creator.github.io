@@ -3,170 +3,124 @@
   const stage = journey.querySelector('.stage');
   const intro = stage.querySelector('.intro');
   const canvas = stage.querySelector('canvas');
-  const ctx = canvas.getContext('2d', { alpha: false });
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let render = window.createOrca(canvas);
   const motion = stage.querySelector('.motion');
-  const last = 88;
-  const opening = 14;
-  let started = 0, preview = true;
   const atlas = stage.querySelector('.atlas');
   const worlds = [...document.querySelectorAll('.world')];
   const route = document.querySelector('.route');
   const sky = canvas.parentElement;
   const universe = document.querySelector('.universe');
-  const images = new Array(last + 1);
-  const requested = new Set();
   const clamp = n => Math.max(0, Math.min(1, n));
   let position = 0, target = 0, distance = 0, previous = 0, raf = 0;
-  let active = false, inFlight = 0;
-  let rect, startX, pan, portrait, visible = false;
+  let active = false, portrait, visible = false, elapsed = 0;
+  let tilt = 0, desiredTilt = 0;
 
   function schedule() {
     if (active && visible && !document.hidden && !raf) raf = requestAnimationFrame(tick);
   }
-
-  function load(index) {
-    requested.add(index);
-    inFlight++;
-    const image = new Image();
-    image.decoding = 'async';
-    image.onload = image.onerror = () => {
-      inFlight--;
-      if (image.naturalWidth) {
-        images[index] = image;
-        const frame = position * last;
-        if (preview && index <= opening) schedule();
-        if (Math.abs(frame - index) < 1 || !images[Math.round(frame)]) schedule();
-      }
-      if (active && visible && !document.hidden) fillQueue();
-    };
-    image.src = `sequence/${String(index).padStart(3, '0')}.webp`;
+  function draw() {
+    if (render && position < .77) render(position,elapsed,portrait,tilt);
   }
-
-  // Preload a coarse sequence. Load intermediate frames only during the flight.
-  const anchors = [0, last, 4, 8, 12, 14, 24, 48, 72, 16, 32, 40, 56, 64, 80];
-  function fillQueue() {
-    if (!requested.size) return load(0);
-    while (inFlight < 4 && requested.size <= last) {
-      let next = anchors.find(i => !requested.has(i));
-      if (next === undefined) {
-        if ((!preview && target === 0) || target === 1) return;
-        const center = preview ? opening / 2 : Math.round(target * last);
-        for (let d = 0; d <= 12; d++) {
-          if (center + d <= last && !requested.has(center + d)) { next = center + d; break; }
-          if (center - d >= 0 && !requested.has(center - d)) { next = center - d; break; }
-        }
-        if (next === undefined) return;
-      }
-      load(next);
-    }
-  }
-
-  function paint(frame) {
-    let left = Math.floor(frame), right = Math.ceil(frame);
-    while (left >= 0 && !images[left]) left--;
-    while (right <= last && !images[right]) right++;
-    if (left < 0 && right > last) return;
-    const follow = clamp(position * 1.75);
-    rect[0] = startX + pan * follow * follow * (3 - 2 * follow);
-    if (right > left && right - left <= 4 && images[left] && images[right]) {
-      ctx.drawImage(images[left], ...rect);
-      ctx.globalAlpha = (frame - left) / (right - left);
-      ctx.drawImage(images[right], ...rect);
-      ctx.globalAlpha = 1;
-    } else {
-      const nearest = right > last || (left >= 0 && frame - left <= right - frame) ? left : right;
-      ctx.drawImage(images[nearest], ...rect);
-    }
-    canvas.classList.add('ready');
-  }
-
   function resize() {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(3200000 / (w * h)));
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const scale = Math.max(w / 1440, h / 810);
-    const style = getComputedStyle(sky);
-    const [x,y] = style.backgroundPosition.split(' ').map(value => parseFloat(value) / 100);
-    portrait = style.getPropertyValue('--follow') === '1';
-    startX = (w - 1440 * scale) * x;
-    pan = portrait ? Math.min(-startX, 420 * scale) : 0;
-    rect = [startX, (h - 810 * scale) * y, 1440 * scale, 810 * scale];
+    const w=sky.clientWidth, h=sky.clientHeight;
+    portrait = getComputedStyle(sky).getPropertyValue('--follow').trim() === '1';
+    const dpr = Math.min(devicePixelRatio, 2.5, Math.sqrt(3200000 / (w * h)));
+    const width=Math.round(w*dpr), height=Math.round(h*dpr);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
     const oldDistance = distance;
     distance = Math.max(1, journey.offsetHeight - stage.offsetHeight);
-    if (oldDistance && oldDistance !== distance && Math.abs(scrollY - oldDistance) < 2) {
+    if (active && oldDistance && oldDistance !== distance && Math.abs(scrollY - oldDistance) < 2) {
       window.scrollTo({top:distance, behavior:'instant'});
     }
-    target = clamp(scrollY / distance);
-    resume();
+    target = active ? clamp(scrollY / distance) : 0;
+    draw();
+    schedule();
   }
 
   function typography() {
     const fade = 1 - clamp((position - .035) * 7);
-    const reveal = clamp((position - .76) / .2);
+    const reveal = clamp((position - .65) / .26);
     intro.style.opacity = fade;
     intro.inert = fade < .1;
     atlas.inert = active && reveal < .6;
     atlas.style.opacity = active ? reveal : 1;
     atlas.style.transform = `scale(${active ? .84 + reveal * .16 : 1})`;
-    if (portrait) {
-      const dusk = clamp((position - .65) / .22);
-      stage.style.setProperty('--board', dusk);
-      sky.style.setProperty('--dusk', dusk);
-      sky.style.setProperty('--fly', `${clamp(position * 4) * 17}svh`);
-      sky.style.setProperty('--close', 1 + .1 * clamp(position * 4));
-    }
+    const dusk = clamp((position - .54) / .23);
+    stage.style.setProperty('--board', dusk);
+    sky.style.setProperty('--dusk', dusk);
+    sky.style.setProperty('--fly', `${portrait ? clamp(position * 4) * 17 : 0}svh`);
+    sky.style.setProperty('--zoom', 1 + .21 * position);
   }
 
   function tick(now) {
     raf = 0;
-    const dt = previous ? Math.min((now - previous) / 1000, .1) : 1 / 60;
-    position += (target - position) * (1 - Math.exp(-dt * 9));
-    if (Math.abs(target - position) < .0005) position = target;
-    // Animate the illustration once, without moving the page or hiding the title.
-    if (target > 0) preview = false;
-    if (preview && images[0] && images[opening]) {
-      if (!started) started = now;
-      const phase = clamp((now - started) / 4200);
-      paint(opening * Math.sin(Math.PI * phase) ** 2);
-      preview = phase < 1;
-      if (preview) schedule();
-    } else {
-      paint(position * last);
+    if (!active || !visible || document.hidden) return;
+    const moving = position !== target;
+    if (!moving && previous && now-previous < 1000/30-1) {
+      schedule();
+      return;
+    }
+    const dt = previous ? Math.min((now-previous)/1000,.08) : 1/60;
+    previous = now;
+    elapsed += dt;
+    if (moving) {
+      position += (target-position)*(1-Math.exp(-dt*12));
+      if (Math.abs(target-position)<.0005) position=target;
       typography();
     }
-    previous = position === target ? 0 : now;
-    if (position !== target) schedule();
+    tilt += (desiredTilt-tilt)*(1-Math.exp(-dt*6));
+    draw();
+    if (position !== target || (render && position < .77)) schedule();
+    else previous=0;
   }
-
   function scroll() {
-    const next = clamp(scrollY / distance);
+    const next = clamp(scrollY/distance);
     if (next === target) return;
-    target = next;
-    resume();
-  }
-
-  function resume() {
-    if (!active || !visible || document.hidden) return;
-    fillQueue();
+    target=next;
     schedule();
   }
-  document.addEventListener('visibilitychange', resume);
+  function resume() {
+    previous=0;
+    if (document.hidden || !visible) {
+      cancelAnimationFrame(raf);
+      raf=0;
+    } else schedule();
+  }
+  document.addEventListener('visibilitychange',resume);
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     resume();
   });
+  function setSurface() {
+    sky.classList.toggle('model',!!render);
+    draw();
+    schedule();
+  }
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();
+    render=null;
+    setSurface();
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{
+    render=window.createOrca(canvas);
+    setSurface();
+  });
+  stage.addEventListener('pointermove',event=>{
+    if (active) desiredTilt=2*event.clientX/innerWidth-1;
+  },{passive:true});
+  stage.addEventListener('pointerleave',()=>{desiredTilt=0});
+  stage.addEventListener('pointercancel',()=>{desiredTilt=0});
+  window.addEventListener('resize',resize);
   function configure(enabled) {
     const offset = universe.getBoundingClientRect().top;
     const wasOnKeys = active ? position >= .8 : atlas.getBoundingClientRect().top < innerHeight / 2;
-    active = !!ctx && enabled;
+    active = enabled;
     document.documentElement.dataset.motion = active ? 'on' : 'off';
-    motion.hidden = !ctx;
+    motion.hidden = false;
     motion.setAttribute('aria-checked', String(active));
-    started = 0;
-    preview = active && scrollY === 0;
     journey.classList.toggle('running', active);
     if (offset <= 0) {
       window.scrollBy({top:universe.getBoundingClientRect().top - offset, behavior:'instant'});
@@ -181,25 +135,21 @@
       position = target = clamp(scrollY / distance);
       typography();
       document.addEventListener('scroll', scroll, {passive:true});
-      window.addEventListener('resize', resize);
       observer.observe(stage);
     } else {
       observer.disconnect();
       visible = false;
       document.removeEventListener('scroll', scroll);
-      window.removeEventListener('resize', resize);
       cancelAnimationFrame(raf);
-      raf = previous = position = target = 0;
+      raf = previous = position = target = elapsed = tilt = desiredTilt = 0;
+      resize();
       typography();
-      for (const key of ['--dusk','--fly','--close']) sky.style.removeProperty(key);
-      stage.style.removeProperty('--board');
-      canvas.classList.remove('ready');
     }
+    setSurface();
     document.dispatchEvent(new Event('motionchange'));
   }
   motion.onclick = () => configure(!active);
-  reduced.addEventListener('change', () => configure(!reduced.matches));
-  configure(!reduced.matches);
+  configure(true);
 
   // Keep the selected demo in view when a phone switches between one and two columns.
   const narrow = matchMedia('(max-width:760px), (max-aspect-ratio:1/1)');
@@ -223,12 +173,11 @@
   const mapImage = id => atlas.querySelector(`a[href="#${id}"] img`);
   const routeImage = id => route.querySelector(`a[href="#${id}"] img`);
   const updateMap = () => {
-    if (active) {
-      position = target = clamp(scrollY / distance);
-      paint(position * last);
-      typography();
-      schedule();
-    }
+    if (!active) return;
+    position = target = clamp(scrollY / distance);
+    draw();
+    typography();
+    schedule();
   };
   let trip;
   function fly(link) {
@@ -287,7 +236,7 @@
   window.addEventListener('touchstart', () => trip?.skipTransition(), {passive:true});
   window.addEventListener('popstate', () => trip?.skipTransition());
   window.addEventListener('resize', () => trip?.skipTransition());
-  reduced.addEventListener('change', () => trip?.skipTransition());
+  document.addEventListener('motionchange', () => trip?.skipTransition());
 
   // Only horizontal drags on a key switch demos. Vertical scrolling stays native.
   worlds.forEach(world => {
@@ -311,12 +260,12 @@
     });
   });
   // Pointer parallax only on fine pointing devices. Nothing depends on hover.
-  for (const layer of [stage, ...worlds]) {
+  for (const layer of worlds) {
     layer.addEventListener('pointermove', event => {
       if (event.pointerType !== 'mouse' || !active) return;
       const x = event.clientX / innerWidth - .5;
       const y = event.clientY / innerHeight - .5;
-      const depth = layer === stage ? -14 : 32;
+      const depth = 32;
       layer.style.setProperty('--mx', `${x * depth}px`);
       layer.style.setProperty('--my', `${y * depth}px`);
       layer.style.setProperty('--angle', `${x * 14}deg`);

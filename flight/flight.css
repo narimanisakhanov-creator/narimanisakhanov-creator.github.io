@@ -47,14 +47,18 @@ i {width:1.32em;aspect-ratio:1;display:inline-block;background:currentColor;mask
 .journey:not(.running) #projects {top:100svh;bottom:auto;height:0}
 .journey:not(.running) .stage {height:auto;grid-template-rows:80px minmax(calc(100svh - 80px),auto) auto}
 .journey:not(.running) .sky {height:100svh}
-.journey:not(.running) .atlas {min-height:100svh;background:url(sequence/088.webp) center / cover;border-radius:20px}
-.journey.running .sky {transform:scale(1.025) translate(var(--mx,0),var(--my,0));transition:transform .65s ease-out}
-.sky,.sky::after,.sky canvas {position:absolute;inset:0;width:100%;height:100%}
+.journey:not(.running) .atlas {min-height:100svh;background:url(board.webp) center / cover;border-radius:20px}
+.running .stage::before {content:"";position:absolute;inset:0;z-index:-2;opacity:var(--board,0);background:linear-gradient(#080f1c99,transparent 30%,transparent 70%,var(--sea)),url(board.webp) center/cover}
+.sky,.sky::before,.sky::after,.sky canvas {position:absolute;inset:0;width:100%;height:100%}
 #signals {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.sky {z-index:-1;background:url(sequence/000.webp) 63% 47% / cover no-repeat}
+.sky {z-index:-1;isolation:isolate;opacity:calc(1 - var(--dusk,0));transform:translateY(var(--fly,0));background-position:63% 47%}
+.sky::before {content:"";background:url(poster.webp) center/cover no-repeat;background-position:inherit;transform:scale(var(--zoom,1))}
+.running .sky:not(.model)::before {animation:coast 6s ease-in-out infinite alternate}
+@keyframes coast {to {scale:1.065;translate:-1.2% .8%}}
+.sky.model::before {background-image:url(coast.svg)}
 .sky::after {content:"";background:linear-gradient(180deg,#070e1c77,transparent 19%,transparent 73%,var(--sea)),linear-gradient(90deg,#08101e57,transparent 63%)}
-.sky canvas {opacity:0;transition:opacity .25s}
-.sky canvas.ready {opacity:1}
+.sky canvas {display:none}
+.sky.model canvas {display:block}
 .map {--icon:url(icons/map-2.svg)}
 .back {--icon:url(icons/arrow-left.svg)}
 .next {--icon:url(icons/arrow-right.svg)}
@@ -99,7 +103,7 @@ b {color:var(--text);font-weight:750}
 }
 .orbit a:active img {transform:translateY(6px) scale(.93);transition-duration:.08s}
 .universe {position:relative;isolation:isolate;background:#0a111b;overflow:clip}
-.universe::before {content:"";position:sticky;top:0;display:block;height:100dvh;margin-bottom:-100dvh;z-index:-1;background:linear-gradient(var(--sea),transparent 25%,transparent 77%,var(--sea)),linear-gradient(#050f224a,#07132680),url(sequence/088.webp) center/cover}
+.universe::before {content:"";position:sticky;top:0;display:block;height:100dvh;margin-bottom:-100dvh;z-index:-1;background:linear-gradient(var(--sea),transparent 25%,transparent 77%,var(--sea)),linear-gradient(#050f224a,#07132680),url(board.webp) center/cover}
 .route {position:sticky;top:max(env(safe-area-inset-top),18px);z-index:1;display:flex;margin-inline:auto;align-items:center;width:fit-content;max-width:96vw;padding:5px;background:#0a1324da;border:1px solid #ffffff30;border-radius:42px;backdrop-filter:blur(18px);box-shadow:0 10px 36px #07111c57}
 .route a {padding-inline:clamp(12px,1.3vw,24px);border-radius:50px;gap:0;display:block;line-height:44px;font-size:14px;transition:background .3s,color .3s}
 .route a:first-child {display:grid;place-items:center;padding:0;width:48px;color:var(--sun)}
@@ -157,7 +161,7 @@ dialog {width:min(95vw,1080px);border:1px solid var(--line);border-radius:18px;p
 dialog::backdrop {background:#030918de}
 dialog form {display:flex;align-items:center;justify-content:space-between;padding:0 8px 10px;font-size:15px}
 dialog img {width:100%;max-height:72dvh;height:auto;object-fit:contain;display:block}
-#about {display:grid;align-items:center;min-height:88svh;padding:84px 0;background:linear-gradient(180deg,var(--sea),transparent 25%,transparent 78%,var(--sea)),linear-gradient(90deg,#080f1cec,transparent 70%),url(sequence/000.webp) 63% 45%/cover}
+#about {display:grid;align-items:center;min-height:88svh;padding:84px 0;background:linear-gradient(180deg,var(--sea),transparent 25%,transparent 78%,var(--sea)),linear-gradient(90deg,#080f1cec,transparent 70%),url(coast.svg) 63% 45%/cover}
 #about p {font-size:clamp(18px,1.6vw,29px);max-width:min(36ch,45%);margin-bottom:36px;color:var(--text)}
 footer {padding:30px 0 max(30px,env(safe-area-inset-bottom))}
 footer span {font-size:21px;letter-spacing:-.055em}
@@ -187,10 +191,9 @@ footer span {font-size:21px;letter-spacing:-.055em}
   .return {margin-left:14px;font-size:14px;gap:6px}
   .journey:not(.running) .intro {padding-top:41svh;padding-bottom:36px}
   .journey:not(.running) .sky {height:min(58svh,115vw);top:3svh}
-  .running .sky {opacity:calc(1 - var(--dusk,0))}
-  .running .stage::before {content:"";position:absolute;inset:0;z-index:-2;opacity:var(--board,0);background:linear-gradient(#080f1c99,transparent 30%,transparent 70%,var(--sea)),url(sequence/088.webp) center/cover}
-  .journey.running .sky {transform:translateY(var(--fly,0)) scale(var(--close,1));transform-origin:50% 45%;transition:none;mask-image:linear-gradient(transparent,#000 17%,#000 76%,transparent)}
+  .journey.running .sky {mask-image:linear-gradient(transparent,#000 17%,#000 76%,transparent)}
   .journey:not(.running) .atlas {padding:44px 0;min-height:100svh}
+  .running .sky:not(.model)::before {background-position:82% 50%}
   .atlas h2 {font-size:clamp(28px,8.5vw,55px)}
   .atlas p {font-size:clamp(13px,3.65vw,18px);margin-top:8px}
   .orbit {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:3svh;margin-top:3svh}
@@ -213,7 +216,7 @@ footer span {font-size:21px;letter-spacing:-.055em}
   .route a span {display:none}
   .links {font-size:14px}
   .links a {gap:5px}
-  #about {align-items:end;min-height:90svh;padding-bottom:42px;background:linear-gradient(var(--sea),transparent 23%,transparent 36%,var(--sea) 65%),url(sequence/000.webp) 82% top / auto 62% no-repeat}
+  #about {align-items:end;min-height:90svh;padding-bottom:42px;background:linear-gradient(var(--sea),transparent 23%,transparent 36%,var(--sea) 65%),url(coast.svg) 82% top / auto 62% no-repeat}
   #about p {max-width:100%;margin-bottom:24px}
   footer span {font-size:18px}
   footer {font-size:14px}
@@ -239,8 +242,7 @@ footer span {font-size:21px;letter-spacing:-.055em}
 @media (max-height:560px) and (orientation:landscape) {
   .stage {min-height:340px}
   .journey:not(.running) .sky {top:0;height:100svh}
-  .journey.running .sky {opacity:1;transform:none;mask-image:none}
-  .running .stage::before {display:none}
+  .journey.running .sky {mask-image:none}
   .sky {inset:0;height:100%;background-position:63% 47%;--follow:0}
   .sky::after {background:linear-gradient(0deg,var(--sea),transparent 25%,transparent 80%,#080f1c99)}
   header {padding-top:6px}
@@ -275,7 +277,7 @@ html[data-motion=on] {scroll-behavior:smooth}
   ::view-transition-new(root) {animation:arrive .54s .21s cubic-bezier(.2,.8,.2,1) both}
   ::view-transition-old(traveller),::view-transition-new(traveller) {animation:none;mix-blend-mode:normal}
   ::view-transition-old(traveller) {opacity:0}
-  ::view-transition-group(root) {background:#081324 url(sequence/088.webp) center/cover}
+  ::view-transition-group(root) {background:#081324 url(board.webp) center/cover}
   @keyframes depart {to {opacity:0;transform:scale(1.13)}}
   @keyframes arrive {from {opacity:0;transform:scale(.91)}}
 }
