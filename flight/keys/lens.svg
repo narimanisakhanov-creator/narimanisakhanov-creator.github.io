@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title" aria-describedby="desc">
+  <title id="title">Поиск по коду</title>
+  <desc id="desc">Сиреневая клавиша с гравировкой в виде лупы над строками кода и подсветкой под колпачком.</desc>
+  <defs>
+    <radialGradient id="shadow">
+      <stop stop-color="#01040b" stop-opacity=".96"/>
+      <stop offset=".62" stop-color="#01040b" stop-opacity=".76"/>
+      <stop offset="1" stop-color="#01040b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="switch">
+      <stop stop-color="#503f38"/><stop offset=".035" stop-color="#d1926c"/>
+      <stop offset=".065" stop-color="#493c37"/><stop offset=".15" stop-color="#242732"/>
+      <stop offset=".56" stop-color="#0a0f1b"/><stop offset=".67" stop-color="#19202e"/>
+      <stop offset=".704" stop-color="#536473"/><stop offset=".725" stop-color="#1c2432"/>
+      <stop offset=".78" stop-color="#0b1021"/><stop offset=".97" stop-color="#163037"/>
+      <stop offset="1" stop-color="#6ad3cc"/>
+    </linearGradient>
+    <linearGradient id="light">
+      <stop stop-color="#ffd095"/><stop offset=".26" stop-color="#cea9ff"/>
+      <stop offset=".62" stop-color="#f9eaff"/><stop offset=".73" stop-color="#65ffef"/>
+      <stop offset=".86" stop-color="#278689"/><stop offset="1" stop-color="#7cfff2"/>
+    </linearGradient>
+    <linearGradient id="skirt" x2="1" y2=".23">
+      <stop stop-color="#ffe4bd"/><stop offset=".024" stop-color="#ecbfd7"/>
+      <stop offset=".09" stop-color="#b78eda"/><stop offset=".26" stop-color="#996dca"/>
+      <stop offset=".6" stop-color="#7752a9"/><stop offset=".72" stop-color="#664697"/>
+      <stop offset=".76" stop-color="#483474"/><stop offset=".82" stop-color="#2a1c47"/>
+      <stop offset=".94" stop-color="#534b7f"/><stop offset="1" stop-color="#73dade"/>
+    </linearGradient>
+    <linearGradient id="roll" gradientUnits="userSpaceOnUse" x1="228" y1="288" x2="202" y2="392">
+      <stop stop-color="#fff5d5" stop-opacity=".42"/><stop offset=".34" stop-color="#ffebce" stop-opacity=".05"/>
+      <stop offset=".7" stop-color="#0b1120" stop-opacity=".06"/><stop offset=".92" stop-color="#071020" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#030915" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="flank" gradientUnits="userSpaceOnUse" x1="390" y1="249" x2="437" y2="275">
+      <stop stop-color="#1d1036" stop-opacity="0"/>
+      <stop offset=".38" stop-color="#160e30" stop-opacity=".6"/>
+      <stop offset=".78" stop-color="#0b3138" stop-opacity=".32"/>
+      <stop offset=".96" stop-color="#3dc3c5" stop-opacity=".54"/>
+      <stop offset="1" stop-color="#b5fff8" stop-opacity=".82"/>
+    </linearGradient>
+    <linearGradient id="glint" gradientUnits="userSpaceOnUse" x1="331" y1="315" x2="315" y2="417">
+      <stop stop-color="#fef1ff" stop-opacity=".38"/>
+      <stop offset=".45" stop-color="#d8c6ff" stop-opacity=".03"/>
+      <stop offset=".84" stop-color="#d8c6ff" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#c6ffff" stop-opacity=".38"/>
+    </linearGradient>
+    <linearGradient id="bevel" x1=".2" y1="0" x2=".62" y2="1">
+      <stop stop-color="#fff8df"/><stop offset=".27" stop-color="#f7ddff"/>
+      <stop offset=".58" stop-color="#bc9bfb"/><stop offset=".86" stop-color="#d4b8ff"/>
+      <stop offset="1" stop-color="#a888df"/>
+    </linearGradient>
+    <radialGradient id="dish" cx=".67" cy=".78" r=".84">
+      <stop stop-color="#e8d1ff"/><stop offset=".52" stop-color="#cea9ff"/>
+      <stop offset=".86" stop-color="#ad89ed"/><stop offset="1" stop-color="#d4b7ff"/>
+    </radialGradient>
+    <radialGradient id="softbox" cx=".13" cy=".08" r=".75">
+      <stop stop-color="#fff6d8" stop-opacity=".86"/>
+      <stop offset=".49" stop-color="#fff7de" stop-opacity=".19"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2=".3">
+      <stop stop-color="#fff6d7"/><stop offset=".42" stop-color="#fff" stop-opacity=".18"/>
+      <stop offset=".83" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#aafffa"/>
+    </linearGradient>
+    <path id="rail" d="M72 319 Q69 350 99 358 L298 409 Q333 418 348 391 L444 223"/>
+    <path id="shell" d="M139 76 Q151 48 185 56 L402 102 Q436 109 441 133 L468 209 Q471 220 462 236 L359 401 Q344 426 307 417 L74 357 Q39 348 44 319 L65 224 Q66 219 70 212Z"/>
+    <path id="face" d="M188 63 C242 77 334 94 399 108 C430 115 442 125 429 151 L365 290 C355 312 338 320 312 312 C254 295 164 273 102 260 C75 254 62 237 76 212 L144 80 Q155 55 188 63Z"/>
+    <g id="mark" fill="none" stroke-linecap="round">
+      <circle cx="-12" cy="-10" r="62" stroke-width="17"/>
+      <path d="M34 34L79 77" stroke-width="23"/>
+      <path d="M-36-33H4 M-19-10H16 M-36 13H-8" stroke-width="12"/>
+    </g>
+  </defs>
+  <ellipse cx="273" cy="362" rx="216" ry="100" transform="rotate(12 273 362)" fill="url(#shadow)"/>
+  <path fill="url(#switch)" d="M71 301 L442 211 L442 259 Q443 273 434 287 L349 428 Q335 451 303 443 L94 389 Q70 382 70 360Z"/>
+  <path d="M74 361 Q75 380 97 385 L303 438 Q334 446 347 424 L434 281" fill="none" stroke="url(#light)" stroke-opacity=".45" stroke-width="2"/>
+  <use href="#rail" y="17" fill="none" stroke="url(#light)" stroke-width="17" opacity=".26"/>
+  <use href="#rail" y="19" fill="none" stroke="url(#light)" stroke-width="5"/>
+  <use href="#rail" y="7" fill="none" stroke="#020716" stroke-width="15" opacity=".82"/>
+  <use href="#shell" y="5" fill="url(#switch)"/>
+  <use href="#shell" fill="url(#skirt)"/>
+  <use href="#shell" fill="url(#roll)"/>
+  <path d="M336 321 Q362 320 372 293 L436 151 Q441 139 440 129 L468 209 Q471 220 462 236 L359 401 Q348 420 317 418Z" fill="url(#flank)"/>
+  <path d="M315 320 Q335 325 351 317 Q332 366 331 418 Q322 419 308 417Z" fill="url(#glint)"/>
+  <path d="M44 318 Q41 345 77 353 L308 413 Q345 423 361 396 Q346 426 307 417 L74 357 Q40 348 44 318Z" fill="url(#edge)" opacity=".26"/>
+  <path d="M65 224 L45 320 Q40 348 76 357 L307 417 Q344 426 359 401 L462 236 Q471 220 467 209 L441 133" fill="none" stroke="url(#edge)" stroke-width="2" opacity=".64"/>
+  <path fill="url(#bevel)" d="M185 56 C240 70 336 87 402 102 C435 109 448 122 436 151 L372 293 C361 319 342 327 312 319 C254 302 164 280 100 266 C69 259 56 239 70 212 L139 76 Q151 48 185 56Z"/>
+  <use href="#face" fill="url(#dish)"/>
+  <use href="#face" fill="url(#softbox)"/>
+  <path d="M68 219 L140 77 Q152 49 185 57 C240 71 336 88 402 103 Q433 109 439 127" fill="none" stroke="url(#edge)" stroke-width="3"/>
+  <path d="M68 232 Q68 256 106 264 C169 278 253 298 313 316 Q355 329 370 292 L435 151" stroke="url(#edge)" stroke-width="2.5" fill="none" opacity=".66"/>
+  <g transform="matrix(1 .228 -.337 .702 253 184)">
+    <use href="#mark" y="3.5" stroke="#fffaff" opacity=".64"/>
+    <use href="#mark" y="-1.6" stroke="#0d071e"/>
+    <use href="#mark" stroke="#281c45"/>
+  </g>
+</svg>
