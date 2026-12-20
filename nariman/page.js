@@ -11,7 +11,7 @@
   const header = document.querySelector('header');
   const hero = document.querySelector('.hero');
   const sections = [hero,about,story,projects,finale];
-  const panels = sections.map(section=>({section,copy:section.querySelector('.copy'),start:0,top:0,gap:0,offset:0,clip:0}));
+  const panels = sections.map(section=>({section,copy:section.querySelector('.copy'),top:0,clip:0}));
   const narrowTouch = matchMedia('(pointer:coarse) and (max-height:600px)');
   const order = document.querySelector('#order');
   const guest = document.querySelector('#guest');
@@ -170,33 +170,20 @@
   const clamp=value=>Math.min(1,Math.max(0,value));
   function ease(t) { return t*t*(3-2*t); }
   const range = (v,a,b)=>ease(clamp((v-a)/(b-a)));
-  // Text and hit testing follow the real scroll position, never a virtual scroller.
-  // Only the lens has inertia; all transforms are reversible functions of distance.
-  function placeText(scroll,trim) {
+  // Native scrolling owns the text. A late WebGL frame must not reposition it.
+  function clipText(scroll,trim) {
     const exit=Math.min(0,finalTop-scroll);
     frame.style.setProperty('--exit',`${exit}px`);
     sceneEdge=barHeight+dockHeight+crop-trim+exit;
     const edge=scroll+sceneEdge;
-    for(let i=0;i<panels.length;i++) {
-      const panel=panels[i];
-      const {copy,start,top,gap}=panel;
-      const distance=start-scroll;
-      // Split the space between neighbouring chapters. Both blocks keep moving
-      // upwards, with at least 48px left between their interactive elements.
-      const nextGap=panels[i+1]?.gap || 0;
-      const offset=distance>0 ? (gap ? -gap*.7*range(distance,0,gap*1.24) : 0)
-        : nextGap ? nextGap*.3*range(-distance,0,nextGap*.8) : 0;
-      const clip=Math.max(0,Math.min(Math.round(edge-top-offset),view*2));
-      if(panel.clip!==clip) {
-        copy.style.clipPath=clip ? `inset(${clip}px -12px 0)` : '';
-        panel.clip=clip;
-      }
-      if(panel.offset!==offset) {
-        copy.style.translate=offset ? `0 ${offset}px` : '';
-        panel.offset=offset;
-      }
+    for(const panel of panels) {
+      const clip=Math.max(0,Math.min(Math.round(edge-panel.top),view*2));
+      if(panel.clip===clip) continue;
+      panel.copy.style.clipPath=clip ? `inset(${clip}px -12px 0)` : '';
+      panel.clip=clip;
     }
   }
+  let trim=0;
   function render(scroll,force=false,frameTime) {
     const t=clamp(scroll/intro);
     const approach=range(scroll,end-travel,end);
@@ -204,8 +191,6 @@
     const progress=clamp((scroll-projectTop+travel)/travel);
     const dive=handheld ? .72*progress+.28*ease(progress) : ease(progress);
     const out=range(scroll,finalTop-travel,finalTop);
-    const trim=crop*range(approach,.32,1)*(1-range(dive,0,.42));
-    if(crop) placeText(targetY,trim);
     if(!force && position===next && finish===out && journey===dive) return;
     position=next;
     finish=out;
@@ -224,7 +209,6 @@
     atmosphere?.update(face,t-1+approach,dark);
     header.style.setProperty('--header-opacity',String(Math.min(1,t*5)));
     header.style.setProperty('--read',String(clamp(scroll/finalTop)));
-    frame.style.setProperty('--trim',`${trim}px`);
     frame.style.setProperty('--cover',range(dive,.41,.51)*(1-range(dive,.53,.69)));
     frame.style.visibility=face===1 ? 'hidden' : '';
     machine.style.opacity=1-face;
@@ -256,6 +240,17 @@
   }
   function sync(force=false) {
     targetY=Math.max(0,document.scrollingElement.scrollTop);
+    if(crop) {
+      // The visible edge, crop and button hit area share one scroll coordinate.
+      const dock=range(targetY,end-travel*.62,end);
+      const release=range(targetY,projectTop-travel,projectTop-travel*.48);
+      const visibleCrop=crop*dock*(1-release);
+      if(trim!==visibleCrop) {
+        trim=visibleCrop;
+        frame.style.setProperty('--trim',`${trim}px`);
+      }
+      clipText(targetY,trim);
+    }
     if(!force && handheld && Math.min(cameraY,targetY)<finalTop) {
       if(!followFrame) followFrame=requestAnimationFrame(follow);
       return;
@@ -278,20 +273,16 @@
     view=Math.min(intro,html.clientHeight);
     travel=view*(handheld ? .98 : .87);
     if(crop) {
-      let previousBottom=0;
       for(const panel of panels) {
-        panel.start=panel.section.offsetTop;
-        panel.top=panel.start+parseFloat(getComputedStyle(panel.section).paddingTop);
-        panel.gap=previousBottom ? Math.max(0,Math.min(view*.68,panel.top-previousBottom-48)) : 0;
-        previousBottom=panel.top+panel.copy.offsetHeight;
+        panel.top=panel.section.offsetTop+parseFloat(getComputedStyle(panel.section).paddingTop);
       }
-    }
-    if(!crop) {
+    } else {
       for(const panel of panels) {
         panel.copy.style.clipPath='';
-        panel.copy.style.translate='';
-        panel.clip=panel.offset=0;
+        panel.clip=0;
       }
+      trim=0;
+      frame.style.removeProperty('--trim');
       frame.style.removeProperty('--exit');
     }
     stage?.resize(mobile,dockHeight);
@@ -314,9 +305,6 @@
   });
   const sizes = new ResizeObserver(layout);
   sizes.observe(machine);
-  for(const {section,copy} of panels) {
-    sizes.observe(section);
-    sizes.observe(copy);
-  }
+  for(const section of sections) sizes.observe(section);
   layout();
 })();

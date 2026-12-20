@@ -214,7 +214,8 @@ dialog::backdrop {background:#080b09bd;backdrop-filter:blur(8px)}
   :root:not([data-motion]) :is(#latte,#projects) {padding-top:var(--bar)}
   #machine {height:var(--view)}
   .hero,#story,#latte,#about,#projects {display:block}
-  [data-motion] :is(.hero,#about,#story,#projects) {min-height:90svh}
+  [data-motion] :is(.hero,#about,#story,#projects) {min-height:82svh}
+  [data-motion=on] .hero .copy {animation:none}
   #latte,#about,#projects {padding-top:calc(var(--bar) + var(--view) + 10px)}
   .hero {padding-top:calc(var(--bar) + var(--view) + 1svh);padding-bottom:32px}
   #story {padding-top:calc(var(--bar) + var(--dock) + 18px);padding-bottom:48px}
