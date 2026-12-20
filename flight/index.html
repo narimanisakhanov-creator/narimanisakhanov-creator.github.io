@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080f1c">
+  <title>Jimmy Neutron | Расширения для Oh My Pi и Orca</title>
+  <meta name="description" content="Четыре проекта Jimmy Neutron: русские настройки OMP, конструктор строки состояния, редактор XLSX в Orca и отчёты Nav Lens. Демо, установка и код на GitHub.">
+  <link rel="icon" href="icons/atom.svg">
+  <link rel="preload" as="image" href="frames/000.webp" fetchpriority="high">
+  <link rel="preload" as="font" href="type/space.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="flight.css">
+  <link rel="stylesheet" href="console-demos.css">
+  <link rel="stylesheet" href="data-demos.css">
+  <script defer src="console-demos.js"></script>
+  <script defer src="data-demos.js"></script>
+  <script defer src="flight.js"></script>
+  <script defer src="stardust.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#projects">К проектам</a>
+  <main>
+    <div class="journey">
+      <div id="projects" tabindex="-1"></div>
+      <div class="stage">
+        <div class="sky" aria-hidden="true"><canvas></canvas></div>
+        <header class="wrap">
+          <a class="mark" href="#top" aria-label="JN: Jimmy Neutron, в начало"><i class="atom"></i>JN</a>
+          <nav aria-label="Разделы">
+            <a href="#projects">Карта</a>
+            <a href="#demo">Демо</a>
+            <a href="#about">Об авторе</a>
+          </nav>
+          <a class="github" href="https://github.com/narimanisakhanov-creator"><i class="git"></i>GitHub<i class="out"></i></a>
+        </header>
+        <div class="intro wrap">
+          <h1 lang="en">Jimmy<br>Neutron<span>.</span></h1>
+          <p>Пишу расширения для <b>Oh My Pi</b> и <b>Orca</b></p>
+          <a class="primary" href="#projects">Смотреть проекты<i class="down"></i></a>
+        </div>
+        <section class="atlas wrap" aria-labelledby="map-title">
+          <h2 id="map-title">Карта проектов<span>.</span></h2>
+          <div class="orbit">
+            <svg class="paths" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path pathLength="1" d="M125 204 205 136 277 151 373 90 451 115 495 230 615 282 703 192 771 199 866 110"/>
+              <path pathLength="1" d="M205 136 180 85 277 151M451 115 572 133 615 282M703 192 718 83 866 110"/>
+              <circle cx="205" cy="136" r="3"/><circle cx="277" cy="151" r="2"/><circle cx="451" cy="115" r="3"/><circle cx="495" cy="230" r="2"/><circle cx="703" cy="192" r="2"/><circle cx="771" cy="199" r="3"/><circle cx="180" cy="85" r="2"/><circle cx="572" cy="133" r="2"/><circle cx="718" cy="83" r="2"/>
+            </svg>
+            <a href="#settings"><img src="settings.webp" alt=""><span>Settings RU</span><small>Поиск настроек</small></a>
+            <a href="#studio"><img src="studio.webp" alt=""><span>Statusline Studio</span><small>Строка состояния</small></a>
+            <a href="#workbook"><img src="ledger.webp" alt=""><span>XLSX Editor</span><small>Работа с таблицами</small></a>
+            <a href="#nav-lens"><img src="lens.webp" alt=""><span>Nav Lens</span><small>Разбор поиска</small></a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="universe" id="demo" tabindex="-1">
+      <nav class="route" aria-label="Навигация по проектам">
+        <a href="#projects" aria-label="Карта проектов" title="Карта проектов"><i class="map"></i></a>
+        <a href="#settings"><img src="settings.webp" alt="">Settings<span> RU</span></a>
+        <a href="#studio"><img src="studio.webp" alt="">S<span>tatusline S</span>tudio</a>
+        <a href="#workbook"><img src="ledger.webp" alt="">XLSX<span> Editor</span></a>
+        <a href="#nav-lens"><img src="lens.webp" alt=""><span>Nav </span>Lens</a>
+      </nav>
+      <section id="settings" class="world" tabindex="-1">
+        <div class="wrap">
+          <div class="story">
+            <img class="planet" src="settings.webp" alt="" width="728" height="728">
+            <h2>Settings RU</h2>
+            <p>Найди настройку Oh My Pi по-русски. Переключись на оригинал, чтобы сверить название в меню <code>/settings</code>.</p>
+            <div class="links">
+              <a href="https://narimanisakhanov-creator.github.io/omp-settings-ru/#demo">Полный поиск<i class="out"></i></a>
+              <a href="https://narimanisakhanov-creator.github.io/omp-settings-ru/#install">Установка</a>
+              <a href="https://github.com/narimanisakhanov-creator/omp-settings-ru" aria-label="Код Settings RU на GitHub">Код<i class="git"></i></a>
+            </div>
+          </div>
+          <settings-search></settings-search>
+        </div>
+        <div class="passage wrap"><a href="#projects"><i class="back"></i>Карта</a><a href="#studio">Statusline Studio<i class="next"></i></a></div>
+      </section>
+      <section id="studio" class="world" tabindex="-1">
+        <div class="wrap">
+          <div class="story">
+            <img class="planet" src="studio.webp" alt="" width="912" height="912">
+            <h2>Statusline Studio</h2>
+            <p>Оставь в строке состояния только нужные данные. Подбери разделитель и посмотри, как будет выглядеть строка в терминале.</p>
+            <div class="links">
+              <a href="https://narimanisakhanov-creator.github.io/omp-statusline-studio/ru.html#builder">Конструктор<i class="out"></i></a>
+              <a href="https://narimanisakhanov-creator.github.io/omp-statusline-studio/ru.html#install">Установка</a>
+              <a href="https://github.com/narimanisakhanov-creator/omp-statusline-studio" aria-label="Код Statusline Studio на GitHub">Код<i class="git"></i></a>
+            </div>
+          </div>
+          <status-studio></status-studio>
+        </div>
+        <div class="passage wrap"><a href="#settings"><i class="back"></i>Settings RU</a><a href="#workbook">XLSX Editor<i class="next"></i></a></div>
+      </section>
+      <section id="workbook" class="world" tabindex="-1">
+        <div class="wrap">
+          <div class="story">
+            <img class="planet" src="ledger.webp" alt="" width="912" height="912">
+            <h2>XLSX Editor</h2>
+            <p>Правь таблицы Excel прямо в Orca. Попробуй изменить количество напитков в учебном листе и посмотри на итог.</p>
+            <div class="links">
+              <a href="../assets/workbook.png">Снимок редактора<i class="out"></i></a>
+              <a href="https://www.onorca.dev/plugins/narimanisakhanov-creator/orca-xlsx-editor">Установка</a>
+              <a href="https://github.com/narimanisakhanov-creator/orca-xlsx-editor" aria-label="Код XLSX Editor на GitHub">Код<i class="git"></i></a>
+            </div>
+          </div>
+          <ledger-demo></ledger-demo>
+        </div>
+        <div class="passage wrap"><a href="#studio"><i class="back"></i>Statusline Studio</a><a href="#nav-lens">Nav Lens<i class="next"></i></a></div>
+      </section>
+      <section id="nav-lens" class="world" tabindex="-1">
+        <div class="wrap">
+          <div class="story">
+            <img class="planet" src="lens.webp" alt="" width="728" height="728">
+            <h2>Nav Lens</h2>
+            <p>Проследи, как агент ищет код. В отчёте <code>/nav-lens report</code> видно, какой запрос повторился и сколько места занял тот же ответ.</p>
+            <div class="links">
+              <a class="recording" href="../assets/nav-demo.gif">Запись сеанса<i class="out"></i></a>
+              <a href="https://github.com/narimanisakhanov-creator/omp-nav-lens/blob/main/README.ru.md#установка-на-windows">Установка</a>
+              <a href="https://github.com/narimanisakhanov-creator/omp-nav-lens" aria-label="Код Nav Lens на GitHub">Код<i class="git"></i></a>
+            </div>
+          </div>
+          <lens-demo></lens-demo>
+        </div>
+        <div class="passage wrap"><a href="#workbook"><i class="back"></i>XLSX Editor</a><a href="#about">Об авторе<i class="next"></i></a></div>
+      </section>
+      <dialog aria-label="Запись сеанса Nav Lens">
+        <form method="dialog"><a href="../assets/nav-report.png">Открыть отчёт<i class="out"></i></a><button>Закрыть</button></form>
+        <img id="report" width="1260" height="824" alt="Отчёт Nav Lens: два поиска grep, одно чтение, один точный дубль.">
+      </dialog>
+    </div>
+    <section id="about" tabindex="-1">
+      <div class="wrap">
+        <h2>Об авторе<span>.</span></h2>
+        <p>Я Jimmy Neutron. Пишу инструменты, которых мне не хватало в терминале и в Orca. На GitHub делюсь кодом и рассказываю, как всё настроить.</p>
+        <a class="primary" href="https://github.com/narimanisakhanov-creator?tab=repositories">Все репозитории<i class="out"></i></a>
+        <a class="return" href="#projects"><i class="map"></i>К карте</a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span lang="en"><i class="atom"></i>Jimmy Neutron</span><a href="#top">Наверх<i class="up"></i></a></footer>
+  <canvas id="stardust" aria-hidden="true"></canvas>
+</body>
+</html>

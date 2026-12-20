@@ -1,0 +1,160 @@
+settings-search,
+status-studio {
+  display: block;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(12px, 4%, 24px);
+  border: 1px solid #ffffff30;
+  border-radius: 18px;
+  background: var(--cockpit);
+  color: var(--text);
+  font: 500 14px/1.35 Manrope, sans-serif;
+  text-align: left;
+  letter-spacing: normal;
+  --cs-ink: #071121;
+  --cs-mint: #84e2cf;
+}
+
+:is(settings-search, status-studio) .cs-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--mist);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(settings-search, status-studio) .cs-choice {
+  display: flex;
+  background: var(--cs-ink);
+  border-radius: 10px;
+}
+
+:is(settings-search, status-studio) button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+:is(settings-search, status-studio) .cs-choice [aria-pressed=true] {
+  color: var(--cs-ink);
+  background: var(--sun);
+}
+
+:is(settings-search, status-studio) button:hover {
+  box-shadow: inset 0 0 0 1px var(--mist);
+}
+
+:is(settings-search, status-studio) :focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+settings-search { min-height: 340px; }
+settings-search [hidden] { display: none; }
+
+settings-search input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  margin: 10px 0 6px;
+  border: 1px solid #ffffff40;
+  border-radius: 10px;
+  color-scheme: dark;
+  background: var(--cs-ink);
+  font-size: 16px;
+  caret-color: var(--sun);
+}
+
+settings-search input::placeholder { color: var(--mist); }
+settings-search ul { padding: 0; margin: 0; list-style: none; }
+settings-search li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 35px;
+  border-bottom: 1px solid #ffffff18;
+}
+settings-search li:last-child { border: none; }
+settings-search code {
+  color: var(--cs-mint);
+  font: 13px/1.3 Consolas, monospace;
+}
+settings-search .cs-empty {
+  width: 100%;
+  color: var(--sun);
+  font-size: 13px;
+  white-space: normal;
+}
+
+status-studio output {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  row-gap: 5px;
+  min-height: 88px;
+  background: var(--cs-ink);
+  border-radius: 10px;
+  padding: 12px;
+  color: var(--mist);
+  font: 500 clamp(13px, 4cqi, 21px)/1.4 Consolas, monospace;
+}
+status-studio output span { white-space: pre; }
+status-studio .cs-part-0 { color: #b7caff; }
+status-studio .cs-part-1 { color: var(--cs-mint); }
+status-studio .cs-part-2 { color: var(--sun); }
+status-studio .cs-part-3 { color: #edb6ee; }
+status-studio .cs-segments {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+status-studio .cs-segments button {
+  justify-content: start;
+  border: 1px solid #ffffff30;
+  color: var(--mist);
+}
+status-studio .cs-segments button::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+}
+status-studio .cs-segments [aria-pressed=true] {
+  color: var(--text);
+  background: #84e2cf12;
+  border-color: #84e2cf55;
+}
+status-studio .cs-segments [aria-pressed=true]::before {
+  background: var(--cs-mint);
+  border-color: var(--cs-mint);
+  box-shadow: inset 0 0 0 3px #162b3c;
+}
+status-studio .cs-choice button[value]:not([value=""]) {
+  font: 700 18px Consolas, monospace;
+}
+
+@container (max-width: 380px) {
+  settings-search li {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    min-height: 40px;
+  }
+  settings-search code { font-size: 12px; }
+  :is(settings-search, status-studio) .cs-toolbar { font-size: 12px; }
+  :is(settings-search, status-studio) button { padding: 0 7px; }
+  status-studio .cs-segments button { gap: 6px; font-size: 13px; }
+}
