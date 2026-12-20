@@ -210,7 +210,7 @@ window.createCafeAudio = function(button, box) {
     box.addEventListener('brewphase',e => { if (active()) machine(e.detail); });
     box.addEventListener('pourphase',e => {
       if (!enabled) return;
-      if (document.documentElement.dataset.motion==='off' || e.detail==='idle') liquid('idle');
+      if (e.detail==='idle') liquid('idle');
       else if (!document.hidden) liquid(e.detail);
     });
   }

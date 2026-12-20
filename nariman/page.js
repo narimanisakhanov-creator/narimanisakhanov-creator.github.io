@@ -5,16 +5,14 @@
   const projects = document.querySelector('#projects');
   const finale = document.querySelector('#latte');
   const machine = document.querySelector('#machine');
-  const motion = document.querySelector('#motion');
   const frame = machine.parentElement;
   const room = document.querySelector('.room');
   const portrait = about.querySelector('.portrait');
   const header = document.querySelector('header');
   const hero = document.querySelector('.hero');
   const sections = [hero,about,story,projects,finale];
-  const panels = sections.map(section=>({section,copy:section.querySelector('.copy'),start:0,top:0,offset:0,clip:0}));
+  const panels = sections.map(section=>({section,copy:section.querySelector('.copy'),start:0,top:0,gap:0,offset:0,clip:0}));
   const narrowTouch = matchMedia('(pointer:coarse) and (max-height:600px)');
-  const media = matchMedia('(prefers-reduced-motion: reduce)');
   const order = document.querySelector('#order');
   const guest = document.querySelector('#guest');
   const replay = document.querySelector('#replay');
@@ -30,7 +28,7 @@
   let design = 'rosetta';
   photos.disabled = false;
   photos.addEventListener('click',()=>{audio?.click();photos.classList.toggle('flipped');});
-  let moving = !media.matches, position = -1, finish = 0, journey = 0;
+  let position = -1, finish = 0, journey = 0;
   let mobile, handheld, dockHeight, crop, intro, end, projectTop, finalTop, barHeight, travel;
   let view, cameraY=0, targetY=0, lastTime=0, followFrame=0, sceneEdge=0;
 
@@ -92,10 +90,24 @@
   function staticStories(show) {
     for (const button of backupStories) button.hidden=!show;
   }
-  staticStories(!stage);
+  let liveStage=stage;
+  staticStories(!liveStage);
   const canvas = machine.querySelector('canvas');
-  canvas.addEventListener('webglcontextlost',()=>staticStories(true));
-  canvas.addEventListener('webglcontextrestored',()=>staticStories(false));
+  canvas.addEventListener('webglcontextlost',()=>{
+    liveStage=null;
+    staticStories(true);
+    replay.textContent='Подписать';
+    if(!designs.hidden) drawStill();
+    sync(true);
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{
+    liveStage=stage;
+    staticStories(false);
+    still.hidden=true;
+    replay.textContent='Налить ещё';
+    stage.replay(design);
+    sync(true);
+  });
   for(const button of document.querySelectorAll('[data-story]')) {
     button.addEventListener('click',()=>{
       const [heading,text,src]=stories[button.dataset.story];
@@ -117,21 +129,22 @@
     return name;
   }
   function foam() {
-    if(stage) return stage.foam();
+    if(liveStage) return liveStage.foam();
     const texture=document.createElement('canvas');
     texture.width=texture.height=512;
     window.drawFoam(texture,design);
     return texture;
   }
+  function drawStill() {
+    paintCup(still,foam());
+    still.hidden=false;
+  }
   function pour() {
     sign();
     guest.blur();
     if (Math.abs(finale.getBoundingClientRect().top)>2) finale.scrollIntoView({block:'start'});
-    if(stage) stage.replay(design);
-    else if(!designs.hidden) {
-      paintCup(still,foam());
-      still.hidden=false;
-    }
+    if(liveStage) liveStage.replay(design);
+    else if(!designs.hidden) drawStill();
   }
   if(window.drawFoam && window.paintCup) {
     const styles=[...designs.querySelectorAll('button')];
@@ -155,21 +168,25 @@
   order.hidden = false;
   order.addEventListener('submit',e=>{e.preventDefault();audio?.click();pour();});
   const clamp=value=>Math.min(1,Math.max(0,value));
-  function ease(t) { return moving ? t*t*(3-2*t) : Number(t>=.5); }
+  function ease(t) { return t*t*(3-2*t); }
   const range = (v,a,b)=>ease(clamp((v-a)/(b-a)));
   // Text and hit testing follow the real scroll position, never a virtual scroller.
   // Only the lens has inertia; all transforms are reversible functions of distance.
-  function placeText(scroll,trim,lift) {
+  function placeText(scroll,trim) {
     const exit=Math.min(0,finalTop-scroll);
     frame.style.setProperty('--exit',`${exit}px`);
-    sceneEdge=barHeight+dockHeight+crop-trim+lift+exit;
+    sceneEdge=barHeight+dockHeight+crop-trim+exit;
     const edge=scroll+sceneEdge;
-    for(const panel of panels) {
-      const {copy,start,top}=panel;
+    for(let i=0;i<panels.length;i++) {
+      const panel=panels[i];
+      const {copy,start,top,gap}=panel;
       const distance=start-scroll;
-      const incoming=distance>0 && moving ? range(distance,0,view*.49) : 0;
-      const offset=-Math.round(incoming*view*.092);
-      const clip=start===finalTop ? 0 : Math.max(0,Math.min(Math.round(edge-top-offset),view*2));
+      // Split the space between neighbouring chapters. Both blocks keep moving
+      // upwards, with at least 48px left between their interactive elements.
+      const nextGap=panels[i+1]?.gap || 0;
+      const offset=distance>0 ? (gap ? -gap*.7*range(distance,0,gap*1.24) : 0)
+        : nextGap ? nextGap*.3*range(-distance,0,nextGap*.8) : 0;
+      const clip=Math.max(0,Math.min(Math.round(edge-top-offset),view*2));
       if(panel.clip!==clip) {
         copy.style.clipPath=clip ? `inset(${clip}px -12px 0)` : '';
         panel.clip=clip;
@@ -180,54 +197,46 @@
       }
     }
   }
-  function render(scroll,force=false) {
+  function render(scroll,force=false,frameTime) {
     const t=clamp(scroll/intro);
     const approach=range(scroll,end-travel,end);
-    const next=.32*(handheld && moving ? t : ease(t))+.68*approach;
+    const next=.32*(handheld ? t : ease(t))+.68*approach;
     const progress=clamp((scroll-projectTop+travel)/travel);
-    // Spread the narrow rim-to-foam passage over more of the phone's swipe.
-    const dive=handheld && moving ? .72*progress+.28*ease(progress) : ease(progress);
+    const dive=handheld ? .72*progress+.28*ease(progress) : ease(progress);
     const out=range(scroll,finalTop-travel,finalTop);
-    const trim=crop*approach*(1-range(dive,0,.48));
-    const stacked=mobile && crop>0;
-    const phase=t+approach+progress+out;
-    const beat=stacked && moving && !Number.isInteger(phase) ? Math.sin(Math.PI*phase)**2 : 0;
-    const lift=beat*Math.min(view*.115,96);
-    if(stacked) placeText(targetY,trim,lift);
+    const trim=crop*range(approach,.32,1)*(1-range(dive,0,.42));
+    if(crop) placeText(targetY,trim);
     if(!force && position===next && finish===out && journey===dive) return;
     position=next;
     finish=out;
     journey=dive;
-    const paper=moving ? range(t,handheld ? .32 : .21,.77)*(1-range(approach,0,.62)) : Number(t>=.5 && !approach);
-    const dark=range(dive,.41,.81)*(1-range(out,.15,.68));
-    const face=handheld ? range(paper,.18,.84) : range(paper,.38,1);
+    const enter=range(t,.28,.76);
+    const leave=range(approach,.05,.64);
+    const face=enter*(1-leave);
+    const dark=range(dive,.33,.79)*(1-range(out,.14,.67));
     html.classList.toggle('serving',out>=.5);
     html.classList.toggle('mapping',dive>=.52 && out<.5);
     room.style.setProperty('--zoom',next);
     room.style.setProperty('--finish',out);
     room.style.setProperty('--dark',dark);
     portrait.style.opacity=face;
-    portrait.style.transform=`translate3d(0,${lift+(1-face)*view*.04}px,0) scale(${.93+face*.07+beat*.09})`;
-    atmosphere?.update(moving,paper,t-1+approach,dark);
+    portrait.style.transform=`translate3d(${(1-enter-leave)*15}%,${(1-face)*4}%,0) scale(${.92+face*.08})`;
+    atmosphere?.update(face,t-1+approach,dark);
     header.style.setProperty('--header-opacity',String(Math.min(1,t*5)));
     header.style.setProperty('--read',String(clamp(scroll/finalTop)));
     frame.style.setProperty('--trim',`${trim}px`);
-    frame.style.setProperty('--lift',`${lift}px`);
-    frame.style.setProperty('--cover',range(dive,.435,.52)*(1-range(dive,.52,.62)));
-    if(stacked) {
-      const swirl=range(out,.15,.53)*(1-range(out,.53,.74));
-      frame.style.setProperty('--swirl',swirl);
-      if(swirl) frame.style.setProperty('--turn',out);
-    } else frame.style.removeProperty('--swirl');
-    frame.style.visibility=paper>=.66 ? 'hidden' : '';
-    machine.style.opacity=(1-range(paper,handheld ? .18 : 0,.66))*clamp(Math.abs(out-.5)*3.1);
-    const scale=1+Math.min(out,1-out)*.39+beat*(dive>0 && dive<1 ? .23 : .12);
-    machine.style.transform=scale===1 ? '' : `scale(${scale})`;
-    if(!stage) {
-      const zoom=handheld && moving ? (next*.2+Math.sin(dive*Math.PI)*.38)*(1-out) : 0;
+    frame.style.setProperty('--cover',range(dive,.41,.51)*(1-range(dive,.53,.69)));
+    frame.style.visibility=face===1 ? 'hidden' : '';
+    machine.style.opacity=1-face;
+    const drift=face*(2*leave-1)*15;
+    const scale=1-.09*face+.1*range(dive,.12,.43)*(1-range(dive,.52,.86));
+    machine.style.transform=scale===1 && !drift ? '' : `translate3d(${drift}%,0,0) scale(${scale})`;
+    if(!liveStage) {
+      const zoom=(next*.16+Math.sin(dive*Math.PI)*.34)*(1-out);
       machine.style.setProperty('--still-zoom',String(1+zoom));
+      machine.style.setProperty('--still-latte',String(range(out,.2,.7)));
     }
-    stage?.update(position,position>.5 ? historyGroup.index : -1,moving,finish,journey,work.index,trim);
+    liveStage?.update(next,next>.5 ? historyGroup.index : -1,true,out,dive,work.index,trim,frameTime);
   }
   function follow(now) {
     followFrame=0;
@@ -236,18 +245,18 @@
     const delta=targetY-cameraY;
     // A long fling accelerates the camera instead of snapping to a later chapter.
     const distance=Math.abs(delta);
-    const limit=(view/285+Math.max(0,distance-view*.46)/122)*dt;
-    const step=Math.min(limit,distance*(1-Math.exp(-dt/58))+dt*.21);
-    cameraY+=Math.sign(delta)*Math.min(distance,step);
+    const limit=(view/248+Math.max(0,distance-view*.4)/110)*dt;
+    const step=Math.min(limit,distance,distance*(1-Math.exp(-dt/48))+.085*dt);
+    cameraY+=Math.sign(delta)*step;
     if(Math.abs(targetY-cameraY)<.75) {
       cameraY=targetY;
       lastTime=0;
     } else followFrame=requestAnimationFrame(follow);
-    render(cameraY);
+    render(cameraY,false,now);
   }
   function sync(force=false) {
     targetY=Math.max(0,document.scrollingElement.scrollTop);
-    if(!force && moving && handheld && Math.min(cameraY,targetY)<finalTop) {
+    if(!force && handheld && Math.min(cameraY,targetY)<finalTop) {
       if(!followFrame) followFrame=requestAnimationFrame(follow);
       return;
     }
@@ -268,9 +277,14 @@
     barHeight=header.offsetHeight;
     view=Math.min(intro,html.clientHeight);
     travel=view*(handheld ? .98 : .87);
-    for(const panel of panels) {
-      panel.start=panel.section.offsetTop;
-      panel.top=panel.start+parseFloat(getComputedStyle(panel.section).paddingTop);
+    if(crop) {
+      let previousBottom=0;
+      for(const panel of panels) {
+        panel.start=panel.section.offsetTop;
+        panel.top=panel.start+parseFloat(getComputedStyle(panel.section).paddingTop);
+        panel.gap=previousBottom ? Math.max(0,Math.min(view*.68,panel.top-previousBottom-48)) : 0;
+        previousBottom=panel.top+panel.copy.offsetHeight;
+      }
     }
     if(!crop) {
       for(const panel of panels) {
@@ -283,17 +297,8 @@
     stage?.resize(mobile,dockHeight);
     sync(true);
   }
-  function setMotion(value) {
-    moving = value;
-    html.dataset.motion = moving ? 'on' : 'off';
-    motion.setAttribute('aria-checked',String(moving));
-    motion.hidden = false;
-    motion.title = moving ? 'Отключить анимацию' : 'Включить анимацию';
-    replay.textContent = moving && stage ? 'Налить ещё' : 'Подписать';
-    sync(true);
-  }
-  motion.addEventListener('click',()=>{audio?.click();setMotion(!moving);});
-  media.addEventListener('change',()=>setMotion(!media.matches));
+  html.dataset.motion='on';
+  replay.textContent=stage ? 'Налить ещё' : 'Подписать';
   document.addEventListener('scroll',()=>sync(),{passive:true});
   document.addEventListener('visibilitychange',()=>sync(true));
   // Native focus scrolling does not account for the clipped part under the fixed model.
@@ -301,14 +306,17 @@
     if (!mobile || !crop || !target.matches(':focus-visible') || !target.closest('main .copy')) return;
     // Reserve room for the expanding stage even when tabbing backwards across chapters.
     const top=target.getBoundingClientRect().top;
-    const clearance=Math.max(sceneEdge,barHeight+dockHeight+crop+Math.min(view*.115,96))+8;
+    const clearance=Math.max(sceneEdge,barHeight+dockHeight+crop)+8;
     if(top<clearance) {
       window.scrollBy({top:top-clearance,behavior:'instant'});
       sync(true);
     }
   });
   const sizes = new ResizeObserver(layout);
-  for (const element of [machine,hero,about,story,projects]) sizes.observe(element);
+  sizes.observe(machine);
+  for(const {section,copy} of panels) {
+    sizes.observe(section);
+    sizes.observe(copy);
+  }
   layout();
-  setMotion(moving);
 })();

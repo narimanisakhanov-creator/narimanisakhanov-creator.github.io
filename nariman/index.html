@@ -10,21 +10,21 @@
   <link rel="preload" href="vendor/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/literata.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="cafe.webp" as="image">
-  <link rel="stylesheet" href="site.css?v=3">
+  <link rel="stylesheet" href="site.css?v=4">
   <link rel="stylesheet" href="demos.css">
   <script defer src="vendor/three.min.js"></script>
   <script defer src="machine.js"></script>
   <script defer src="orbit.js"></script>
   <script defer src="barista.js"></script>
   <script defer src="grip.js"></script>
-  <script defer src="latte.js"></script>
+  <script defer src="latte.js?v=4"></script>
   <script defer src="room.js"></script>
-  <script defer src="stage.js?v=3"></script>
-  <script defer src="sound.js"></script>
+  <script defer src="stage.js?v=4"></script>
+  <script defer src="sound.js?v=4"></script>
   <script defer src="demos.js"></script>
   <script defer src="postcard.js"></script>
-  <script defer src="atmosphere.js?v=3"></script>
-  <script defer src="page.js?v=3"></script>
+  <script defer src="atmosphere.js?v=4"></script>
+  <script defer src="page.js?v=4"></script>
 </head>
 <body id="top">
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -40,14 +40,13 @@
   </div>
   <header>
     <div class="bar wrap">
-      <a class="signature" href="#top" aria-label="Нариман Исаханов, к началу"><img width="48" height="48" src="portrait.webp" alt=""><span>Нариман Исаханов</span></a>
+      <a class="signature" href="#top" aria-label="Нариман Исаханов, к началу"><img width="48" height="48" src="portrait.webp" alt="">Нариман Исаханов</a>
       <a class="to-cup inline" href="#about">Обо мне</a>
       <a class="to-cup inline" href="#projects">Проекты</a>
       <a class="to-cup inline" href="#latte">Латте-арт</a>
       <button id="sound" class="inline" type="button" role="switch" aria-checked="false" aria-label="Звук кофейни" title="Звук кофейни" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg><span>Звук</span>
       </button>
-      <button id="motion" type="button" role="switch" aria-label="Анимация" aria-checked="false" hidden><span class="motion-label">Анимация</span><span class="track"></span></button>
       <a class="inline" href="https://github.com/narimanisakhanov-creator">GitHub<svg aria-hidden="true"><use href="#external"/></svg></a>
     </div>
   </header>
@@ -74,7 +73,6 @@
         <button type="button" class="bean-hit secret" data-story="bean" aria-label="Кофейное зерно: история о команде" aria-haspopup="dialog" hidden></button>
         <span class="key"></span><span class="key"></span><span class="key"></span>
       </div>
-      <div class="swirl" aria-hidden="true"></div>
     </div>
     <section id="about" aria-labelledby="morning" tabindex="-1">
       <div class="portrait">

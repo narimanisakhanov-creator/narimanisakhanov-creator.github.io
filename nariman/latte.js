@@ -369,8 +369,33 @@ window.makeLatte = function(T, scene, camera, box) {
       pausedAt=null;
     }
   }
+  let preview=false, previewWidth, previewHeight;
   function paint(now,enabled,amount,width,height) {
+    // The WebGL bean stays alive behind the first, stationary barista pose.
+    // Scrubbing within the blend does not start the pour clock.
     if(amount<.5) {
+      if(amount>.23 && enabled) {
+        if(!preview) {
+          set.visible=false;
+          art.style.display='';
+          hand.style.display='none';
+          started=null;
+          signal('idle');
+        }
+        if(!preview || previewWidth!==width || previewHeight!==height) {
+          espresso(0,0,width,height);
+          preview=true;
+          previewWidth=width;
+          previewHeight=height;
+        }
+        const mix=smooth(amount,.23,.5);
+        art.style.opacity=String(mix);
+        art.style.transform=`translateY(${(1-mix)*9}%)`;
+        canvas.style.opacity=String(1-mix);
+        return false;
+      }
+      if(preview) art.style.transform='';
+      preview=false;
       if(set.visible || art.style.display!=='none') {
         set.visible=false;
         hand.style.display=art.style.display='none';
@@ -380,16 +405,28 @@ window.makeLatte = function(T, scene, camera, box) {
       signal('idle');
       return false;
     }
+    if(preview) {
+      preview=false;
+      art.style.transform='';
+    }
     if(phase==='idle') phase=null;
     if(started===null && amount>=.83) started=pausedAt ?? now;
     const elapsed=started===null ? 0 : ((pausedAt ?? now)-started)/1000;
     const clock=!enabled || phase==='served' ? 10 : Math.min(10,elapsed);
     if(clock>=.99 && clock<3.4) signal('espresso');
+    // On the return swipe, dissolve the current 3D cup into the barista's
+    // opening pose before the same pose meets the bean at the halfway point.
+    const arrival=smooth(amount,.5,.82);
     const cut=smooth(clock,2.65,3.6);
-    art.style.display=cut<1 ? '' : 'none';
-    if(cut<1) espresso(clock,cut,width,height);
+    const bridge=cut>=.85 && arrival<1;
+    art.style.display=cut<1 || bridge ? '' : 'none';
+    if(bridge) {
+      espresso(0,0,width,height);
+      art.style.opacity=String(1-arrival);
+    } else if(cut<1) espresso(clock*arrival,cut*arrival,width,height);
     set.visible=cut>.62;
-    canvas.style.opacity=String(smooth(cut,.62,.79));
+    canvas.style.opacity=String(smooth(cut,.62,.79)*arrival);
+    hand.style.opacity=String(arrival);
     if(!set.visible) {
       hand.style.display='none';
       return started!==null && pausedAt===null;
@@ -465,6 +502,6 @@ window.makeLatte = function(T, scene, camera, box) {
     if(!finished) finished=window.drawFoam(document.createElement('canvas'),design);
     return finished;
   }
-  return {paint,pause,replay,foam:finishedFoam,needsCanvas(){return set.visible || art.style.display==='none';}};
+  return {paint,pause,replay,foam:finishedFoam,needsCanvas(){return preview || set.visible || art.style.display==='none';}};
 };
 })();

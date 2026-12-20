@@ -281,9 +281,11 @@ function createStage(box, select) {
     button.style.transform = `translate(${x-size/2}px,${y-h/2}px)`;
   }
   function sleep() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
     clearTimeout(restore);
     restore = 0;
-    last = 0;
+    last = null;
     steam.hide();
     announce('idle');
     dial.hidden = bean.hidden = true;
@@ -292,8 +294,8 @@ function createStage(box, select) {
   const pos = new T.Vector3();
   const landscape = matchMedia('(orientation:landscape) and (max-width:1024px) and (max-height:540px)');
   let width, height, portrait, phone, zoomedHeight, progress = 0, selected = -1;
-  let reduced = false, restore = 0, masked = false;
-  let visible = true, lost = false, frame = 0, enabled = true, last = 0;
+  let reduced = false, restore = 0, restoreAt = 0, masked = false;
+  let visible = true, lost = false, frame = 0, enabled = true, last = null, paintedAt = null;
   let rx = 0, ry = 0, dx = 0, dy = 0, down = -1, hover = -1, intro = 1;
   const wake = () => {
     if (!frame && visible && !lost && !document.hidden) frame = requestAnimationFrame(paint);
@@ -320,6 +322,11 @@ function createStage(box, select) {
     wake();
   }
   function restoreDetail() {
+    const remaining = restoreAt-performance.now();
+    if (remaining>0) {
+      restore = setTimeout(restoreDetail,remaining);
+      return;
+    }
     restore = 0;
     if (reduced) wake();
   }
@@ -331,10 +338,12 @@ function createStage(box, select) {
     reduced = low;
     const x = low ? Math.round(canvas.width*.1) : 0;
     const y = low ? Math.round(canvas.height*.1) : 0;
-    renderer.setViewport(x,y,canvas.width-2*x,canvas.height-2*y);
-    canvas.style.transform = low ? 'scale(1.25)' : '';
-    canvas.style.clipPath = low ? 'inset(10%)' : '';
-    canvas.style.maskSize = low ? '80% 80%' : '';
+    // Match the rounded viewport on each axis, even on odd-sized buffers.
+    const w = canvas.width-2*x, h = canvas.height-2*y;
+    renderer.setViewport(x,y,w,h);
+    canvas.style.transform = low ? `scale(${canvas.width/w},${canvas.height/h})` : '';
+    canvas.style.clipPath = low ? `inset(${100*y/canvas.height}% ${100*x/canvas.width}%)` : '';
+    canvas.style.maskSize = low ? `${100*w/canvas.width}% ${100*h/canvas.height}%` : '';
   }
   function gate() {
     if (masked!==root.visible) {
@@ -387,14 +396,14 @@ function createStage(box, select) {
       sleep();
       return;
     }
-    const dt = last ? Math.min(60,now-last) : 16;
-    last = now;
+    const dt = last===null ? 16 : Math.min(60,now-last);
+    paintedAt = last = now;
     const follow = enabled ? 1-Math.exp(-dt/75) : 1;
     intro = enabled ? Math.max(0,Math.min(intro-dt/1600,1-smooth(progress,0,.29))) : 0;
     if (enabled && dive===0) clock+=dt*.001;
     rx += (dx-rx)*follow;
     ry += (dy-ry)*follow;
-    const amount = Math.max(0,(dive-.52)/.48)*Math.max(0,1-2*finale);
+    const amount = Math.max(0,(dive-.52)/.48)*(1-smooth(finale,.12,.5));
     root.visible = shadows.visible = sun.castShadow = dive<=.52 && finale<.5;
     const light = root.visible ? day+(1-day)*smooth(dive,.28,.465) : 1;
     const power = 1-intro*intro;
@@ -524,17 +533,20 @@ function createStage(box, select) {
     },
     replay(design='rosetta') { latte.replay(design); wake(); },
     foam() { return latte.foam(); },
-    update(value,index,motion,finish=0,journey=0,mode=0,trim=0) {
-      if (last && value===progress && journey===dive && finish===finale && mode===view &&
+    update(value,index,motion,finish=0,journey=0,mode=0,trim=0,frameTime) {
+      if (last!==null && value===progress && journey===dive && finish===finale && mode===view &&
           index===selected && motion===enabled && trim===crop && !box.parentElement.style.visibility) return;
       const traveling = value>0 && value<1 || journey>0 && journey<1 || finish>0 && finish<1;
-      if (restore && (!motion || !traveling)) {
+      if (restore && (!motion || !phone)) {
         clearTimeout(restore);
         restore = 0;
-      } else if (traveling && phone && motion && visible && !lost && !document.hidden && canvas.width>width*1.35 &&
-          Math.abs(value-progress)+Math.abs(journey-dive)+Math.abs(finish-finale)>.002) {
-        clearTimeout(restore);
-        restore = setTimeout(restoreDetail,110);
+      } else if (phone && motion && visible && !lost && !document.hidden && canvas.width>width*1.35) {
+        const delta = Math.abs(value-progress)+Math.abs(journey-dive)+Math.abs(finish-finale);
+        // Keep one resolution through slow tails and chapter boundaries.
+        if (restore ? delta>0 : traveling && delta>.002) {
+          restoreAt = performance.now()+110;
+          if (!restore) restore = setTimeout(restoreDetail,110);
+        }
       }
       finale = finish;
       dive = journey;
@@ -544,7 +556,12 @@ function createStage(box, select) {
       if (!enabled) reset();
       progress = value;
       selected = index;
-      wake();
+      // A stage callback may already have run before the page's scroll callback.
+      if (enabled && Number.isFinite(frameTime) && (paintedAt===null || frameTime>paintedAt) &&
+          visible && !lost && !document.hidden) {
+        if (frame) cancelAnimationFrame(frame);
+        paint(frameTime);
+      } else wake();
     }
   };
 }

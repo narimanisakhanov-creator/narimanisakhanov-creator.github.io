@@ -5,7 +5,7 @@ function cafeAtmosphere(stage) {
   const room=document.querySelector('.room');
   const face=document.querySelector('.portrait');
   const air=room.querySelector('.dust');
-  let daylight, timer, enabled=false, present=false, pointerX=0, pointerY=0;
+  let daylight, timer, present=false, pointerX=0, pointerY=0;
   function updateLight() {
     clearTimeout(timer);
     if(document.hidden) return;
@@ -36,7 +36,7 @@ function cafeAtmosphere(stage) {
     face.style.setProperty('--py',String(y));
   }
   function point(e) {
-    if(!present || !enabled || e.pointerType==='touch') return;
+    if(!present || e.pointerType==='touch') return;
     pointerX=2*e.clientX/innerWidth-1;
     pointerY=2*e.clientY/innerHeight-1;
     shift(pointerX,pointerY);
@@ -48,15 +48,14 @@ function cafeAtmosphere(stage) {
   });
   return {
     get day(){return daylight;},
-    update(moving,portrait,travel,digital) {
-      enabled=moving;
-      const show=portrait>0 && moving;
+    update(portrait,travel,digital) {
+      const show=portrait>0;
       if(present!==show) {
         present=show;
         shift(show?pointerX:0,show?pointerY:0);
       }
-      if(show || !moving) face.style.setProperty('--drift',String(moving?travel:0));
-      room.classList.toggle('quiet',!moving || digital>.95 || document.hidden);
+      if(show) face.style.setProperty('--drift',String(travel));
+      room.classList.toggle('quiet',digital>.95 || document.hidden);
     }
   };
 }
