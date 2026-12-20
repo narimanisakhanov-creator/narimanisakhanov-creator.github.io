@@ -10,7 +10,7 @@
   <link rel="preload" href="vendor/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/literata.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="cafe.webp" as="image">
-  <link rel="stylesheet" href="site.css?v=5">
+  <link rel="stylesheet" href="site.css?v=6">
   <link rel="stylesheet" href="demos.css">
   <script defer src="vendor/three.min.js"></script>
   <script defer src="machine.js"></script>
@@ -25,6 +25,7 @@
   <script defer src="postcard.js"></script>
   <script defer src="atmosphere.js?v=4"></script>
   <script defer src="page.js?v=5"></script>
+  <script defer src="count.js?v=1" data-endpoint="https://script.google.com/macros/s/AKfycbzAb2c0mztLbaZuB6tsBTWRq4NhrwkQp2NXUhcO73a956Hix4FHM8s3F_VXDRXypoVp/exec"></script>
 </head>
 <body id="top">
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -179,6 +180,7 @@
           <button id="souvenir" class="inline" type="button" aria-haspopup="dialog" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M13 4v16M5 10h5m-5 4h3m8-6h3v3h-3z"/></svg>Открытка</button>
           <a class="back inline" href="#top">К началу<svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
+        <small id="souvenir-count" role="status" aria-atomic="true"></small>
       </div>
     </section>
   </main>

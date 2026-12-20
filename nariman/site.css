@@ -140,6 +140,11 @@ article .inline {color:var(--accent)}
 .designs button {padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .designs svg,.close-dialog svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #souvenir {color:var(--accent);gap:10px}
+#souvenir-count {display:block;padding-top:12px;min-height:calc(12px + 2.8em);font-size:13px;line-height:1.4;color:var(--accent);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference) {
+  [data-motion=on] #souvenir-count span {display:inline-block;animation:count-in .32s var(--ease)}
+  @keyframes count-in {from {opacity:.55;transform:translateY(3px)}}
+}
 .last-links {justify-content:space-between;max-width:435px}
 .demo-link {border-bottom:1px solid #a2edce6e;max-width:100%;text-align:left;white-space:normal;line-height:1.36;gap:10px}
 .demo-link svg {flex:none}
