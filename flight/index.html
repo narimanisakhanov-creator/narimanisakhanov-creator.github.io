@@ -9,16 +9,20 @@
   <link rel="icon" href="icons/atom.svg">
   <link rel="preload" as="image" href="coast.svg" fetchpriority="high">
   <link rel="preload" as="font" href="type/space.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="flight.css?v=orca">
+  <link rel="stylesheet" href="flight.css?v=switches">
   <link rel="stylesheet" href="console-demos.css">
   <link rel="stylesheet" href="data-demos.css">
   <script defer src="console-demos.js"></script>
   <script defer src="data-demos.js"></script>
   <script defer src="orca.js"></script>
-  <script defer src="flight.js?v=orca"></script>
+  <script defer src="switch-model.js"></script>
+  <script defer src="switches.js"></script>
+  <script defer src="flight.js?v=switches"></script>
   <script defer src="signals.js"></script>
 </head>
 <body id="top">
+  <div class="horizon" aria-hidden="true"></div>
+  <canvas id="switches" aria-hidden="true"></canvas>
   <a class="skip" href="#projects">К проектам</a>
   <main>
     <div class="journey">
@@ -134,6 +138,10 @@
     </div>
     <section id="about" tabindex="-1">
       <div class="wrap">
+        <a class="keyring" href="#projects" aria-label="К клавишам проектов">
+          <img src="keys/settings.svg" alt=""><img src="keys/studio.svg" alt="">
+          <img src="keys/ledger.svg" alt=""><img src="keys/lens.svg" alt="">
+        </a>
         <h2>Об авторе<span>.</span></h2>
         <p>Я Jimmy Neutron. Пишу инструменты, которых мне не хватало в терминале и в Orca. На GitHub делюсь кодом и рассказываю, как всё настроить.</p>
         <a class="primary" href="https://github.com/narimanisakhanov-creator?tab=repositories">Все репозитории<i class="out"></i></a>

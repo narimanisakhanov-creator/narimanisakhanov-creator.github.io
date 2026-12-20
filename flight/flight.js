@@ -10,6 +10,7 @@
   const route = document.querySelector('.route');
   const sky = canvas.parentElement;
   const universe = document.querySelector('.universe');
+  const switches = window.createSwitches(stage,worlds);
   const clamp = n => Math.max(0, Math.min(1, n));
   let position = 0, target = 0, distance = 0, previous = 0, raf = 0;
   let active = false, portrait, visible = false, elapsed = 0;
@@ -42,14 +43,14 @@
 
   function typography() {
     const fade = 1 - clamp((position - .035) * 7);
-    const reveal = clamp((position - .65) / .26);
+    const reveal = clamp((position - .71) / .22);
+    switches.update(position);
     intro.style.opacity = fade;
     intro.inert = fade < .1;
-    atlas.inert = active && reveal < .6;
+    atlas.inert = active && reveal < .82;
     atlas.style.opacity = active ? reveal : 1;
     atlas.style.transform = `scale(${active ? .84 + reveal * .16 : 1})`;
-    const dusk = clamp((position - .54) / .23);
-    stage.style.setProperty('--board', dusk);
+    const dusk = clamp((position - .49) / .23);
     sky.style.setProperty('--dusk', dusk);
     sky.style.setProperty('--fly', `${portrait ? clamp(position * 4) * 17 : 0}svh`);
     sky.style.setProperty('--zoom', 1 + .21 * position);
@@ -92,10 +93,15 @@
   document.addEventListener('visibilitychange',resume);
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    if (!visible && active && scrollY >= distance) {
+      position = target = 1;
+      typography();
+    }
     resume();
   });
   function setSurface() {
     sky.classList.toggle('model',!!render);
+    switches.update(position);
     draw();
     schedule();
   }
@@ -122,6 +128,7 @@
     motion.hidden = false;
     motion.setAttribute('aria-checked', String(active));
     journey.classList.toggle('running', active);
+    switches.configure(active);
     if (offset <= 0) {
       window.scrollBy({top:universe.getBoundingClientRect().top - offset, behavior:'instant'});
     } else if (wasOnKeys) {
@@ -179,64 +186,41 @@
     typography();
     schedule();
   };
-  let trip;
   function fly(link) {
     const destination = document.getElementById(link.hash.slice(1));
-    const fromMap = !!link.closest('.orbit');
     const toMap = destination.id === 'projects';
     const selected = route.querySelector('[aria-current]')?.hash;
     const current = link.closest('.world') || worlds.find(w => selected === '#' + w.id);
-    const world = destination === universe ? worlds[0] : destination.closest('.world');
-    let source = toMap ? current?.querySelector('.keycap') :
-      fromMap ? link.querySelector('img') : world && routeImage(world.id);
-    if (toMap && source && source.getBoundingClientRect().bottom < route.getBoundingClientRect().bottom) {
-      source = routeImage(current.id);
-    }
-    const end = toMap ? current && mapImage(current.id) : world?.querySelector('.keycap');
-    const bounds = source?.getBoundingClientRect();
-    const shared = end && bounds?.width && bounds.bottom > 0 && bounds.top < innerHeight && !link.closest('#about');
-    function navigate() {
-      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-      if (destination === document.body) window.scrollTo({top:0, behavior:'instant'});
-      else destination.scrollIntoView({behavior:'instant', block:'start'});
-      destination.focus({preventScroll:true});
-      updateMap();
-    }
-    if (!document.startViewTransition) {
-      navigate();
-      const panel = world || (toMap ? atlas : destination);
-      if (panel !== document.body) panel.animate([
-        {opacity:.25, transform:'translateY(16px)'}, {opacity:1, transform:'none'}
-      ], {duration:420, easing:'ease-out'});
-      return;
-    }
-    if (shared) source.style.viewTransitionName = 'traveller';
-    const transition = document.startViewTransition(() => {
-      if (shared) source.style.removeProperty('view-transition-name');
-      navigate();
-      if (shared) end.style.viewTransitionName = 'traveller';
-    });
-    trip = transition;
-    transition.finished.finally(() => {
-      if (shared) end.style.removeProperty('view-transition-name');
-      trip = null;
-    });
+    const world = destination.closest('.world');
+    if (toMap && link.closest('#about')) {
+      const group=link.closest('.keyring');
+      if (!group) return false;
+      const clicked=group.querySelector('img:hover') || group.firstElementChild;
+      const i=Array.prototype.indexOf.call(group.children,clicked);
+      switches.travel(i,clicked,mapImage(worlds[i].id));
+    } else if (toMap && current) {
+      const key=current.querySelector('.keycap');
+      const source=key.getBoundingClientRect().bottom<route.getBoundingClientRect().bottom ? routeImage(current.id) : key;
+      switches.travel(worlds.indexOf(current),source,mapImage(current.id));
+    } else if (world) {
+      const source=link.closest('.orbit') ? link.querySelector('img') : routeImage(world.id);
+      switches.travel(worlds.indexOf(world),source,world.querySelector('.keycap'));
+    } else return false;
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    destination.scrollIntoView({behavior:'instant', block:'start'});
+    destination.focus({preventScroll:true});
+    updateMap();
+    const panel=world?.querySelector('.wrap') || atlas;
+    panel.animate([{opacity:.18,translate:'0 24px'},{opacity:1,translate:'none'}],{duration:420,easing:'ease-out'});
+    return true;
   }
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href^="#"]');
-    if (!link || event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (trip) trip.skipTransition();
-    if (!active || trip || link.closest('.skip')) return;
-    // The opening already has its own cinematic journey to the map.
-    if (link.closest('.stage') && ['#projects','#top'].includes(link.hash)) return;
-    event.preventDefault();
-    fly(link);
+    if (!active || !link || event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (link.closest('.skip') || (link.closest('.stage') && !link.closest('.orbit'))) return;
+    if (!document.documentElement.classList.contains('solid-keys')) return;
+    if (fly(link)) event.preventDefault();
   });
-  window.addEventListener('wheel', () => trip?.skipTransition(), {passive:true});
-  window.addEventListener('touchstart', () => trip?.skipTransition(), {passive:true});
-  window.addEventListener('popstate', () => trip?.skipTransition());
-  window.addEventListener('resize', () => trip?.skipTransition());
-  document.addEventListener('motionchange', () => trip?.skipTransition());
 
   // Only horizontal drags on a key switch demos. Vertical scrolling stays native.
   worlds.forEach(world => {
@@ -254,7 +238,7 @@
       drag = null;
       if (Math.abs(dx) > Math.max(42, Math.abs(dy) * 1.6)) {
         world.querySelector(dx < 0 ? '.passage a:last-child' : '.passage a:first-child').click();
-      } else if (Math.hypot(dx,dy) < 8 && active) {
+      } else if (Math.hypot(dx,dy) < 8 && active && !document.documentElement.classList.contains('solid-keys')) {
         key.animate([{transform:'translateY(8px) scale(.93)'},{transform:'translateY(-3px)'},{transform:'none'}], {duration:380,easing:'ease-out'});
       }
     });
@@ -262,7 +246,7 @@
   // Pointer parallax only on fine pointing devices. Nothing depends on hover.
   for (const layer of worlds) {
     layer.addEventListener('pointermove', event => {
-      if (event.pointerType !== 'mouse' || !active) return;
+      if (event.pointerType !== 'mouse' || !active || document.documentElement.classList.contains('solid-keys')) return;
       const x = event.clientX / innerWidth - .5;
       const y = event.clientY / innerHeight - .5;
       const depth = 32;
