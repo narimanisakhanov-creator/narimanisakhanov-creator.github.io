@@ -2,8 +2,8 @@
 window.createSwitches = (stage, worlds) => {
   const canvas = document.getElementById('switches');
   const horizon = document.querySelector('.horizon');
-  // The glyph shader already smooths its edges. Avoid a full-screen MSAA resolve per scroll frame.
-  const gl = canvas.getContext('webgl2', {alpha:true, antialias:false, premultipliedAlpha:true});
+  // Depth and supersampling are local to the key, not the full-screen overlay.
+  const gl = canvas.getContext('webgl2', {alpha:true, depth:false, antialias:false, premultipliedAlpha:true});
   const maps = [...stage.querySelectorAll('.orbit img')];
   const demos = worlds.map(world => world.querySelector('.keycap'));
   const finale = [...document.querySelectorAll('.keyring img')];
@@ -33,13 +33,6 @@ window.createSwitches = (stage, worlds) => {
   function initialize() {
     model=gl && window.createSwitchModel(gl);
     if (active) resize();
-    if (model) {
-      gl.viewport(0,0,canvas.width,canvas.height);
-      gl.enable(gl.DEPTH_TEST);
-      gl.depthFunc(gl.LEQUAL);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    }
     sync();
   }
   canvas.addEventListener('webglcontextlost',event=>{
@@ -64,17 +57,17 @@ window.createSwitches = (stage, worlds) => {
   }
   function sizeBuffer() {
     if (!model || !active) return;
-    bufferWidth=innerWidth;
+    // Match the fixed canvas, excluding any non-overlay scrollbar.
+    bufferWidth=document.documentElement.clientWidth;
     // Keep a small margin for mobile browser chrome. One CSS pixel maps to
     // the same number of buffer pixels throughout a toolbar animation.
     const h=innerHeight+(touch.matches ? 96 : 0);
     const budget=touch.matches ? 850000 : 1450000;
-    ratio=Math.min(devicePixelRatio,touch.matches ? 1.5 : 2,Math.sqrt(budget/(bufferWidth*h)));
+    ratio=Math.min(devicePixelRatio,2,Math.sqrt(budget/(bufferWidth*h)));
     const width=Math.round(bufferWidth*ratio), height=Math.round(h*ratio);
     canvas.style.height=`${h}px`;
     if (canvas.width!==width) canvas.width=width;
     if (canvas.height!==height) canvas.height=height;
-    gl.viewport(0,0,width,height);
     schedule();
   }
   function resize() {
@@ -83,12 +76,12 @@ window.createSwitches = (stage, worlds) => {
     portrait=getComputedStyle(sky).getPropertyValue('--follow').trim()==='1';
     horizon.style.setProperty('--coast-height',`${skyHeight}px`);
     clearTimeout(resizeTimer);
-    if (!touch.matches || bufferWidth!==innerWidth || canvas.height/ratio<innerHeight) sizeBuffer();
+    if (!touch.matches || bufferWidth!==document.documentElement.clientWidth || canvas.height/ratio<innerHeight) sizeBuffer();
     else if (canvas.height/ratio>innerHeight+210) resizeTimer=setTimeout(sizeBuffer,180);
     measure();
   }
   function clear() {
-    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.clear(gl.COLOR_BUFFER_BIT);
     dirty=false;
   }
   function draw(i,x,y,size,pitch,yaw,roll,press,glow,alpha=1) {

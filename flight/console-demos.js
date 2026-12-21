@@ -15,20 +15,132 @@
     for (const button of buttons) button.setAttribute('aria-pressed', button === selected);
   }
 
+  function filterRows(rows, query) {
+    let found = 0;
+    rows.forEach((row, i) => {
+      row.hidden = !terms[i].includes(query);
+      if (!row.hidden) found++;
+    });
+    return found;
+  }
+
+  function matchCount(found) {
+    return `Найдено: ${found} из ${settings.length}`;
+  }
+
+  function highlight(cell, label, query) {
+    const start = normalize(label).indexOf(query);
+    if (start < 0) {
+      if (cell.firstElementChild) cell.textContent = label;
+      return;
+    }
+    const end = start + query.length;
+    const mark = document.createElement('mark');
+    mark.textContent = label.slice(start, end);
+    cell.replaceChildren(label.slice(0, start), mark, label.slice(end));
+  }
+
+  // The preview has no editable or live nodes. The real search remains untouched underneath.
+  function previewSearch(host, input) {
+    const examples = ['тема', 'уровень', 'retry', 'авто', 'model'];
+    const typed = host.querySelector('.cs-typing b');
+    const count = host.querySelector('.cs-meter');
+    const preview = host.querySelector('.cs-preview');
+    const pairs = preview.querySelectorAll('.cs-pair');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const controller = new AbortController();
+    const { signal } = controller;
+    let visible = false;
+    let timer;
+    let example = 0;
+    let length = 0;
+
+    function step() {
+      if (input.value) {
+        stop();
+        return;
+      }
+      const target = examples[example];
+      if (length === target.length) {
+        host.classList.remove('cs-playing');
+        example = (example + 1) % examples.length;
+        length = 0;
+        timer = setTimeout(step, 650);
+        return;
+      }
+      const query = target.slice(0, ++length);
+      const found = filterRows(pairs, query);
+      pairs.forEach((pair, i) => {
+        if (pair.hidden) return;
+        const [key, en, ru] = settings[i];
+        highlight(pair.children[0], ru, query);
+        highlight(pair.children[1], en, query);
+        highlight(pair.children[2], key, query);
+      });
+      typed.textContent = query;
+      count.textContent = matchCount(found);
+      preview.classList.toggle('cs-original', /^[a-z]/.test(query));
+      preview.classList.toggle('cs-compare', length === target.length);
+      host.classList.add('cs-playing');
+      timer = setTimeout(step, length === target.length ? 2550 : 185);
+    }
+
+    function sync() {
+      clearTimeout(timer);
+      host.classList.remove('cs-playing');
+      length = 0;
+      if (visible && !document.hidden && !reduced.matches && document.documentElement.dataset.motion === 'on') {
+        timer = setTimeout(step, 350);
+      }
+    }
+
+    function stop() {
+      controller.abort();
+      observer.disconnect();
+      clearTimeout(timer);
+      host.classList.remove('cs-playing');
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      if (signal.aborted) return;
+      visible = entries[entries.length - 1].intersectionRatio >= 0.3;
+      sync();
+    }, { threshold: 0.3 });
+    observer.observe(host);
+    document.addEventListener('motionchange', sync, { signal });
+    document.addEventListener('visibilitychange', sync, { signal });
+    reduced.addEventListener('change', sync, { signal });
+    for (const event of ['focusin', 'keydown', 'beforeinput', 'input', 'click']) {
+      host.addEventListener(event, stop, { capture: true, signal });
+    }
+    return stop;
+  }
+
   customElements.define('settings-search', class extends HTMLElement {
     connectedCallback() {
       if (this.firstElementChild) return;
       this.innerHTML = `
         <div class="cs-toolbar">
-          <span role="status"></span>
+          <div class="cs-count">
+            <span role="status"></span>
+            <span class="cs-meter" aria-hidden="true"></span>
+          </div>
           <div class="cs-choice" role="group" aria-label="Язык названий">
             <button type="button" aria-pressed="true">Русский</button>
             <button type="button" aria-pressed="false">Оригинал</button>
           </div>
         </div>
-        <input type="search" placeholder="Поиск: тема или theme" aria-label="Поиск на русском и английском" autocomplete="off" spellcheck="false">
-        <ul>${settings.map(([key, , ru]) => `<li><span>${ru}</span><code>${key}</code></li>`).join('')}</ul>
-        <button type="button" class="cs-empty" hidden>Нет совпадений. Очистить поиск</button>`;
+        <div class="cs-search">
+          <input type="search" placeholder="Поиск: тема или theme" aria-label="Поиск на русском и английском" autocomplete="off" spellcheck="false">
+          <span class="cs-typing" aria-hidden="true"><b></b>Пример</span>
+        </div>
+        <div class="cs-results" style="--cs-rows:${settings.length}">
+          <ul>${settings.map(([key, , ru]) => `<li><span>${ru}</span><code>${key}</code></li>`).join('')}</ul>
+          <button type="button" class="cs-empty" hidden>Нет совпадений. Очистить поиск</button>
+          <div class="cs-preview" aria-hidden="true">
+            ${settings.map(([key, en, ru]) => `<div class="cs-pair"><span lang="ru">${ru}</span><span lang="en">${en}</span><code>${key}</code></div>`).join('')}
+          </div>
+        </div>`;
 
       const input = this.querySelector('input');
       const count = this.querySelector('[role=status]');
@@ -45,13 +157,8 @@
         };
       });
       function filter() {
-        const query = normalize(input.value);
-        let found = 0;
-        rows.forEach((row, i) => {
-          row.hidden = !terms[i].includes(query);
-          if (!row.hidden) found++;
-        });
-        count.textContent = `Найдено: ${found} из ${rows.length}`;
+        const found = filterRows(rows, normalize(input.value));
+        count.textContent = matchCount(found);
         empty.hidden = found !== 0;
       }
       input.oninput = filter;
@@ -61,6 +168,11 @@
         input.focus();
       };
       filter();
+      this.stopPreview = previewSearch(this, input);
+    }
+
+    disconnectedCallback() {
+      this.stopPreview?.();
     }
   });
 

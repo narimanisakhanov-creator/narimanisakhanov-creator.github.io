@@ -4,7 +4,7 @@
   const intro = stage.querySelector('.intro');
   const canvas = stage.querySelector('canvas');
   let render = window.createOrca(canvas);
-  const motion = stage.querySelector('.motion');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const atlas = stage.querySelector('.atlas');
   const worlds = [...document.querySelectorAll('.world')];
   const route = document.querySelector('.route');
@@ -129,8 +129,6 @@
     const wasOnKeys = active ? position >= .8 : atlas.getBoundingClientRect().top < innerHeight / 2;
     active = enabled;
     document.documentElement.dataset.motion = active ? 'on' : 'off';
-    motion.hidden = false;
-    motion.setAttribute('aria-checked', String(active));
     journey.classList.toggle('running', active);
     switches.configure(active);
     if (offset <= 0) {
@@ -159,8 +157,8 @@
     setSurface();
     document.dispatchEvent(new Event('motionchange'));
   }
-  motion.onclick = () => configure(!active);
-  configure(true);
+  reduced.addEventListener('change', () => configure(!reduced.matches));
+  configure(!reduced.matches);
 
   // Keep the selected demo in view when a phone switches between one and two columns.
   const narrow = matchMedia('(max-width:760px), (max-aspect-ratio:1/1)');
@@ -251,14 +249,65 @@
       for (const key of ['--mx','--my','--angle']) layer.style.removeProperty(key);
     });
   }
+  function select(button) {
+    button.parentElement.querySelector('[aria-pressed=true]').setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-pressed', 'true');
+  }
+  const timings = document.querySelector('.timings');
+  const bars = timings.querySelectorAll('.timing');
+  for (const button of document.querySelectorAll('.bench-modes button')) {
+    button.addEventListener('click', () => {
+      select(button);
+      const {before, after} = button.dataset;
+      timings.querySelector('strong').textContent = Math.round(before / after) + '×';
+      bars[0].querySelector('b').textContent = before.replace('.', ',') + ' мс';
+      bars[1].querySelector('b').textContent = after.replace('.', ',') + ' мс';
+      bars[1].style.setProperty('--duration', `${100 * after / before}%`);
+    });
+  }
+
+  const installer = document.querySelector('.installer');
+  const code = installer.querySelector('code');
+  const copy = installer.querySelector('.copy');
+  const status = installer.querySelector('[role=status]');
+  const guide = installer.querySelector('.guide');
+  function pick(button) {
+    select(button);
+    const project = document.getElementById(button.dataset.project);
+    const orca = project.id === 'workbook';
+    const repo = project.querySelector('.links .git').closest('a');
+    const slug = repo.pathname.split('/').pop();
+    installer.querySelector('h3').textContent = button.textContent + (orca ? ' · Orca' : ' · Oh My Pi');
+    code.parentElement.hidden = copy.hidden = orca;
+    installer.querySelector('p').hidden = !orca;
+    code.textContent = orca ? '' : `omp plugin marketplace add ${repo.href}/releases/latest/download/marketplace.json\nomp plugin install ${slug}@${slug}`;
+    guide.href = project.querySelector('.install-link').href;
+    guide.firstChild.textContent = orca ? 'Открыть каталог Orca' : 'Инструкция';
+    status.textContent = '';
+  }
+  const choices = document.querySelectorAll('.pick button');
+  for (const button of choices) button.addEventListener('click', () => pick(button));
+  pick(choices[0]);
+  copy.addEventListener('click', async () => {
+    const commands = code.textContent;
+    try {
+      await navigator.clipboard.writeText(commands);
+      if (code.textContent === commands) status.textContent = 'Команды скопированы';
+    } catch {
+      if (code.textContent === commands) status.textContent = 'Выдели команды и скопируй их вручную';
+    }
+  });
   const recording = document.querySelector('.recording');
   const dialog = document.querySelector('dialog');
   const report = document.querySelector('#report');
   recording.addEventListener('click', event => {
     if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
     event.preventDefault();
-    report.src = recording.href;
+    report.src = reduced.matches ? '../assets/nav-report.png' : recording.href;
     dialog.showModal();
+  });
+  reduced.addEventListener('change', () => {
+    if (reduced.matches && dialog.open) report.src = '../assets/nav-report.png';
   });
   dialog.onclose = () => report.removeAttribute('src');
   report.onerror = () => {

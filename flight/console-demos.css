@@ -56,8 +56,10 @@ status-studio {
   outline-offset: 2px;
 }
 
-settings-search { min-height: 340px; }
 settings-search [hidden] { display: none; }
+settings-search .cs-count { display: grid; }
+settings-search .cs-count span { grid-area: 1 / 1; }
+settings-search .cs-search { position: relative; margin: 10px 0 6px; }
 
 settings-search input {
   display: block;
@@ -65,7 +67,7 @@ settings-search input {
   min-width: 0;
   height: 44px;
   padding: 0 12px;
-  margin: 10px 0 6px;
+  cursor: text;
   border: 1px solid #ffffff40;
   border-radius: 10px;
   color-scheme: dark;
@@ -75,15 +77,20 @@ settings-search input {
 }
 
 settings-search input::placeholder { color: var(--mist); }
+settings-search .cs-results {
+  --cs-row: 40px;
+  position: relative;
+  min-height: calc(var(--cs-rows) * var(--cs-row));
+}
 settings-search ul { padding: 0; margin: 0; list-style: none; }
-settings-search li {
+settings-search :is(li, .cs-pair) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 35px;
+  min-height: var(--cs-row);
   border-bottom: 1px solid #ffffff18;
 }
-settings-search li:last-child { border: none; }
+settings-search :is(li, .cs-pair):last-child { border: none; }
 settings-search code {
   color: var(--cs-mint);
   font: 13px/1.3 Consolas, monospace;
@@ -95,6 +102,95 @@ settings-search .cs-empty {
   white-space: normal;
 }
 
+/* A separate visual layer keeps the real field, tabs and live region under user control. */
+settings-search :is(.cs-meter, .cs-typing, .cs-preview) { display: none; }
+settings-search.cs-playing :is(ul, [role=status]) { opacity: 0; }
+settings-search.cs-playing input::placeholder { color: transparent; }
+settings-search.cs-playing .cs-meter { display: block; color: var(--cs-mint); }
+settings-search.cs-playing .cs-typing {
+  position: absolute;
+  inset: 0 13px;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--mist);
+  font-size: 13px;
+}
+settings-search .cs-typing b {
+  font-size: 17px;
+  color: var(--text);
+  border-right: 2px solid var(--sun);
+  padding-right: 3px;
+}
+settings-search.cs-playing .cs-preview {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: start;
+  pointer-events: none;
+}
+settings-search .cs-preview:not(.cs-compare, .cs-original) [lang=en],
+settings-search .cs-original:not(.cs-compare) [lang=ru] { display: none; }
+settings-search mark {
+  color: var(--sun);
+  background: #ffae711c;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px #ffae711c;
+}
+settings-search.cs-playing .cs-compare {
+  align-content: stretch;
+  grid-auto-rows: 1fr;
+}
+settings-search .cs-compare .cs-pair {
+  display: grid;
+  grid-template-columns: 1fr 12% 1fr;
+  align-content: center;
+  gap: 10px 12px;
+  font-size: clamp(17px, 3.8cqi, 23px);
+  font-weight: 700;
+  text-wrap: balance;
+  border: none;
+}
+settings-search .cs-compare .cs-pair:not([hidden]) ~ .cs-pair {
+  border-top: 1px solid #84e2cf38;
+}
+settings-search .cs-compare [lang=ru] { text-align: right; }
+settings-search .cs-compare [lang=en] {
+  grid-column: 3;
+  color: var(--cs-mint);
+}
+settings-search .cs-compare code {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--mist);
+}
+settings-search .cs-compare .cs-pair::before,
+settings-search .cs-compare .cs-pair::after {
+  content: '';
+  grid-area: 1 / 2;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--sun), var(--cs-mint));
+  opacity: .48;
+}
+settings-search .cs-compare .cs-pair::after {
+  opacity: 1;
+  box-shadow: 0 0 9px #84e2cf99;
+}
+@media (prefers-reduced-motion: no-preference) {
+  settings-search.cs-playing .cs-typing b { animation: cs-caret 1s steps(1) infinite; }
+  settings-search.cs-playing .cs-compare .cs-pair::after { animation: cs-trace 1.8s ease-in-out infinite; }
+  settings-search.cs-playing .cs-compare [lang=ru] { animation: cs-reveal .35s ease-out backwards; }
+  settings-search.cs-playing .cs-compare [lang=en] { animation: cs-reveal .48s .25s ease-out backwards; }
+  @keyframes cs-caret { 60% { border-color: transparent; } }
+  @keyframes cs-trace {
+    0% { clip-path: inset(-8px 100% -8px 0); }
+    50% { clip-path: inset(-8px 0 -8px 0); }
+    80%, 100% { clip-path: inset(-8px 0 -8px 100%); }
+  }
+  @keyframes cs-reveal { from { opacity: 0; transform: translateX(-8px); } }
+}
 status-studio output {
   display: flex;
   flex-wrap: wrap;
@@ -146,13 +242,30 @@ status-studio .cs-choice button[value]:not([value=""]) {
   font: 700 18px Consolas, monospace;
 }
 
+@container (max-width: 440px) {
+  settings-search .cs-compare .cs-pair {
+    grid-template-columns: 1fr;
+    gap: 5px;
+    font-size: clamp(16px, 6cqi, 20px);
+    text-align: center;
+  }
+  settings-search .cs-compare .cs-pair::before,
+  settings-search .cs-compare .cs-pair::after {
+    grid-area: 2 / 1;
+    width: 44px;
+    justify-self: center;
+  }
+  settings-search .cs-compare [lang=ru] { text-align: center; }
+  settings-search .cs-compare [lang=en] { grid-column: 1; }
+}
 @container (max-width: 380px) {
-  settings-search li {
+  settings-search .cs-results { --cs-row: 46px; }
+  settings-search :is(li, .cs-pair) {
     flex-direction: column;
     align-items: start;
     justify-content: center;
-    min-height: 40px;
   }
+  settings-search .cs-compare .cs-pair { align-items: center; }
   settings-search code { font-size: 12px; }
   :is(settings-search, status-studio) .cs-toolbar { font-size: 12px; }
   :is(settings-search, status-studio) button { padding: 0 7px; }

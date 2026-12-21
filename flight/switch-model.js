@@ -26,7 +26,7 @@
     in vec4 surface;
     uniform int key;
     uniform vec3 face, skirt, ink;
-    uniform float glow, alpha;
+    uniform float glow;
     out vec4 color;
 
     float segment(vec2 p, vec2 a, vec2 b) {
@@ -89,14 +89,41 @@
         rgb = mix(rgb, vec3(1., .99, .94), .43 * lip);
         rgb = mix(rgb, ink * (.85 + .15 * diffuse) + glow * led * .085, mark);
       }
-      color = vec4(min(rgb, vec3(1.)) * alpha, alpha);
+      color = vec4(rgb, 1.);
+    }`;
+
+  // Resolve the opaque key over transparent black, then fade the entire layer.
+  // Bilinear taps extend slightly past the central 2x2 samples to soften the
+  // subpixel steps of long, nearly horizontal light pipes without blurring type.
+  const layerVertex = `#version 300 es
+    uniform vec2 extent;
+    out vec2 pixel;
+    void main() {
+      vec2 uv = vec2(gl_VertexID == 1 ? 2. : 0., gl_VertexID == 2 ? 2. : 0.);
+      pixel = uv * extent;
+      gl_Position = vec4(uv * 2. - 1., 0., 1.);
+    }`;
+  const layerFragment = `#version 300 es
+    precision highp float;
+    uniform sampler2D layer;
+    uniform vec2 extent;
+    uniform float alpha;
+    in vec2 pixel;
+    out vec4 color;
+    vec4 tap(vec2 offset) {
+      vec2 p = clamp(pixel + offset, vec2(.5), extent - .5);
+      return texture(layer, p / vec2(textureSize(layer, 0)));
+    }
+    void main() {
+      vec2 a = vec2(.64, .24), b = vec2(-.24, .64);
+      color = (tap(a) + tap(-a) + tap(b) + tap(-b)) * (.25 * alpha);
     }`;
 
   // Nested rounded squares, wound counterclockwise from the dish to the foot.
   // The sleeve alone shortens; the keycap and the lower housing stay rigid.
   function buildMesh(gl) {
     const vertices = [], indices = [];
-    const steps = 7, count = 4 * (steps + 1), stride = 11;
+    const steps = 10, count = 4 * (steps + 1), stride = 11;
     let previous = 0;
     vertices.push(0, 0, .203, 1, 0, 0, 1, 1, 0, 0, 1);
 
@@ -169,7 +196,7 @@
     return { vao, count: indices.length };
   }
 
-  window.createSwitchModel = gl => {
+  function link(gl, vertex, fragment) {
     const program = gl.createProgram();
     for (const [kind, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
       const shader = gl.createShader(kind);
@@ -191,9 +218,45 @@
       return null;
     }
 
+    return program;
+  }
+
+  window.createSwitchModel = gl => {
+    const program = link(gl, vertex, fragment);
+    if (!program) return null;
+    const resolve = link(gl, layerVertex, layerFragment);
+    if (!resolve) {
+      gl.deleteProgram(program);
+      return null;
+    }
+    // One reusable tile for every pose. Cap scratch space even on high-DPI screens.
+    const side = 768;
+    const tile = gl.createFramebuffer();
+    const layer = gl.createTexture();
+    const depth = gl.createRenderbuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, tile);
+    gl.bindTexture(gl.TEXTURE_2D, layer);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, side, side);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, layer, 0);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, side, side);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+    const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (!complete) {
+      gl.deleteFramebuffer(tile);
+      gl.deleteRenderbuffer(depth);
+      gl.deleteTexture(layer);
+      gl.deleteProgram(program);
+      gl.deleteProgram(resolve);
+      return null;
+    }
+    const extent = gl.getUniformLocation(resolve, 'extent');
+    const opacity = gl.getUniformLocation(resolve, 'alpha');
     const { vao, count } = buildMesh(gl);
     const u = {};
-    for (const name of ['rotation', 'frame', 'travel', 'key', 'face', 'skirt', 'ink', 'glow', 'alpha']) {
+    for (const name of ['rotation', 'frame', 'travel', 'key', 'face', 'skirt', 'ink', 'glow']) {
       u[name] = gl.getUniformLocation(program, name);
     }
     const palette = [
@@ -207,7 +270,7 @@
     }
     const rotation = new Float32Array(9);
     gl.enable(gl.CULL_FACE);
-    gl.depthMask(true);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     return function draw(index, cx, cy, size, pitch, yaw, roll, press, glow, alpha) {
       if (alpha <= 0 || size <= 0) return;
@@ -224,27 +287,48 @@
       rotation[6] = cr * syaw * cp + sr * sp;
       rotation[7] = cr * sp - sr * syaw * cp;
       rotation[8] = cyaw * cp;
-      const dx = 2 / gl.drawingBufferWidth, dy = 2 / gl.drawingBufferHeight;
+      // Project the mesh bounds, not its center, onto the output pixel grid.
+      // Fractional motion stays in the vertex transform, including during a press.
+      const rx = size * (.421 * (Math.abs(rotation[0]) + Math.abs(rotation[3])) + .229 * Math.abs(rotation[6]));
+      const ry = size * (.421 * (Math.abs(rotation[1]) + Math.abs(rotation[4])) + .229 * Math.abs(rotation[7]));
+      const left = Math.max(0, Math.floor(cx - rx) - 1);
+      const top = Math.max(0, Math.floor(cy - ry) - 1);
+      const width = Math.min(gl.drawingBufferWidth, Math.ceil(cx + rx) + 1) - left;
+      const height = Math.min(gl.drawingBufferHeight, Math.ceil(cy + ry) + 1) - top;
+      if (width <= 0 || height <= 0) return;
+      const w = Math.min(side, width * 2), h = Math.min(side, height * 2);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, tile);
+      gl.viewport(0, 0, w, h);
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, 0, w, h);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.disable(gl.SCISSOR_TEST);
       gl.useProgram(program);
       gl.bindVertexArray(vao);
       gl.uniformMatrix3fv(u.rotation, false, rotation);
-      gl.uniform4f(u.frame, cx * dx - 1, 1 - cy * dy, size * dx, size * dy);
+      gl.uniform4f(u.frame, (cx - left) * 2 / width - 1, 1 - (cy - top) * 2 / height,
+                   size * 2 / width, size * 2 / height);
       gl.uniform1f(u.travel, press * .072);
       gl.uniform1f(u.glow, glow);
-      gl.uniform1f(u.alpha, alpha);
       gl.uniform1i(u.key, index);
       const colors = palette[index];
       tint(u.face, colors[0]);
       tint(u.skirt, colors[1]);
       tint(u.ink, colors[2]);
 
-      // For fades, resolve the silhouette first so hidden ledges don't add opacity.
-      if (alpha < 1) {
-        gl.colorMask(false, false, false, false);
-        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
-        gl.colorMask(true, true, true, true);
-      }
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(left, gl.drawingBufferHeight - top - height, width, height);
+      gl.disable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.useProgram(resolve);
+      gl.bindVertexArray(null);
+      gl.uniform2f(extent, w, h);
+      gl.uniform1f(opacity, alpha);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
   };
 })();

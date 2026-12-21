@@ -9,16 +9,16 @@
   <link rel="icon" href="icons/atom.svg">
   <link rel="preload" as="image" href="coast.svg" fetchpriority="high">
   <link rel="preload" as="font" href="type/space.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="flight.css?v=tide">
-  <link rel="stylesheet" href="console-demos.css">
+  <link rel="stylesheet" href="flight.css?v=glide">
+  <link rel="stylesheet" href="console-demos.css?v=glide">
   <link rel="stylesheet" href="data-demos.css">
-  <script defer src="console-demos.js"></script>
+  <script defer src="console-demos.js?v=glide"></script>
   <script defer src="data-demos.js"></script>
   <script defer src="orca.js"></script>
-  <script defer src="switch-model.js"></script>
-  <script defer src="switches.js?v=tide"></script>
-  <script defer src="flight.js?v=tide"></script>
-  <script defer src="signals.js?v=tide"></script>
+  <script defer src="switch-model.js?v=glide"></script>
+  <script defer src="switches.js?v=glide"></script>
+  <script defer src="flight.js?v=glide"></script>
+  <script defer src="signals.js?v=glide"></script>
 </head>
 <body id="top">
   <div class="horizon" aria-hidden="true"></div>
@@ -34,12 +34,10 @@
           <nav aria-label="Разделы">
             <a href="#projects">Проекты</a>
             <a href="#demo">Демо</a>
+            <a href="#install">Установка</a>
             <a href="#about">Об авторе</a>
           </nav>
-          <div class="tools">
-            <button type="button" class="motion" role="switch" aria-checked="false" hidden>Эффекты</button>
-            <a class="github" href="https://github.com/narimanisakhanov-creator" aria-label="GitHub"><i class="git"></i><span>GitHub</span><i class="out"></i></a>
-          </div>
+          <a class="github" href="https://github.com/narimanisakhanov-creator" aria-label="GitHub"><i class="git"></i><span>GitHub</span><i class="out"></i></a>
         </header>
         <div class="intro wrap">
           <h1 lang="en">Jimmy<br>Neutron<span>.</span></h1>
@@ -75,7 +73,7 @@
             <p>Найди настройку Oh My Pi по-русски. Переключись на оригинал, чтобы сверить название в меню <code>/settings</code>.</p>
             <div class="links">
               <a href="https://narimanisakhanov-creator.github.io/omp-settings-ru/#demo">Полный поиск<i class="out"></i></a>
-              <a href="https://narimanisakhanov-creator.github.io/omp-settings-ru/#install">Установка</a>
+              <a class="install-link" href="https://narimanisakhanov-creator.github.io/omp-settings-ru/#install">Установка</a>
               <a href="https://github.com/narimanisakhanov-creator/omp-settings-ru" aria-label="Код Settings RU на GitHub">Код<i class="git"></i></a>
             </div>
           </div>
@@ -91,7 +89,7 @@
             <p>Оставь в строке состояния только нужные данные. Подбери разделитель и посмотри, как будет выглядеть строка в терминале.</p>
             <div class="links">
               <a href="https://narimanisakhanov-creator.github.io/omp-statusline-studio/ru.html#builder">Конструктор<i class="out"></i></a>
-              <a href="https://narimanisakhanov-creator.github.io/omp-statusline-studio/ru.html#install">Установка</a>
+              <a class="install-link" href="https://narimanisakhanov-creator.github.io/omp-statusline-studio/ru.html#install">Установка</a>
               <a href="https://github.com/narimanisakhanov-creator/omp-statusline-studio" aria-label="Код Statusline Studio на GitHub">Код<i class="git"></i></a>
             </div>
           </div>
@@ -107,7 +105,7 @@
             <p>Правь таблицы Excel прямо в Orca. Попробуй изменить количество напитков в учебном листе и посмотри на итог.</p>
             <div class="links">
               <a href="../assets/workbook.png">Снимок редактора<i class="out"></i></a>
-              <a href="https://www.onorca.dev/plugins/narimanisakhanov-creator/orca-xlsx-editor">Установка</a>
+              <a class="install-link" href="https://www.onorca.dev/plugins/narimanisakhanov-creator/orca-xlsx-editor">Установка</a>
               <a href="https://github.com/narimanisakhanov-creator/orca-xlsx-editor" aria-label="Код XLSX Editor на GitHub">Код<i class="git"></i></a>
             </div>
           </div>
@@ -123,19 +121,66 @@
             <p>Проследи, как агент ищет код. В отчёте <code>/nav-lens report</code> видно, какой запрос повторился и сколько места занял тот же ответ.</p>
             <div class="links">
               <a class="recording" href="../assets/nav-demo.gif">Запись сеанса<i class="out"></i></a>
-              <a href="https://github.com/narimanisakhanov-creator/omp-nav-lens/blob/main/README.ru.md#установка-на-windows">Установка</a>
+              <a class="install-link" href="https://github.com/narimanisakhanov-creator/omp-nav-lens/blob/main/README.ru.md#установка-на-windows">Установка</a>
               <a href="https://github.com/narimanisakhanov-creator/omp-nav-lens" aria-label="Код Nav Lens на GitHub">Код<i class="git"></i></a>
             </div>
           </div>
           <lens-demo></lens-demo>
         </div>
-        <div class="passage wrap"><a href="#workbook"><i class="back"></i>XLSX Editor</a><a href="#about">Об авторе<i class="next"></i></a></div>
+        <div class="passage wrap"><a href="#workbook"><i class="back"></i>XLSX Editor</a><a href="#lab">Замеры<i class="next"></i></a></div>
       </section>
       <dialog aria-label="Запись сеанса Nav Lens">
         <form method="dialog"><a href="../assets/nav-report.png">Открыть отчёт<i class="out"></i></a><button>Закрыть</button></form>
         <img id="report" width="1260" height="824" alt="Отчёт Nav Lens: два поиска grep, одно чтение, один точный дубль.">
       </dialog>
     </div>
+    <section id="lab" class="chapter" tabindex="-1" aria-labelledby="lab-title">
+      <div class="wrap">
+        <div class="story">
+          <h2 id="lab-title">Поиск без перебора<span>.</span></h2>
+          <p>Я заметил, что ради 17 байт <code>ctx_search</code> просматривает весь индекс. Передал замеры автору context-mode. В версии 2.2.23 поиск читает нужный участок.</p>
+          <a href="https://github.com/mksglu/context-mode/issues/1572#issuecomment-7878768175">Замеры разработчика<i class="out"></i></a>
+        </div>
+        <div class="bench">
+          <div class="bench-modes" role="group" aria-label="Сравнить время работы">
+            <button type="button" aria-pressed="true" data-before="69.07" data-after="1.83">Точный поиск</button>
+            <button type="button" aria-pressed="false" data-before="68.08" data-after="0.42">Чтение фрагментов</button>
+          </div>
+          <div class="timings" aria-live="polite" aria-atomic="true">
+            <strong>38×</strong> быстрее
+            <div class="timing">До исправления <b>69,07 мс</b></div>
+            <div class="timing" style="--duration:2.65%">После <b>1,83 мс</b></div>
+          </div>
+          <p>Медиана 7 замеров. В соседнем источнике — 345 000 фрагментов.</p>
+        </div>
+      </div>
+      <a class="wrap onward" href="#install">Выбрать расширение<i class="down"></i></a>
+    </section>
+    <section id="install" class="chapter" tabindex="-1" aria-labelledby="install-title">
+      <div class="wrap">
+        <div class="story">
+          <h2 id="install-title">Установка<span>.</span></h2>
+          <p>Выбери инструмент. Для Oh My Pi скопируй команды в терминал, а для Orca открой каталог плагинов.</p>
+          <div class="pick" role="group" aria-label="Расширение для установки">
+            <button type="button" data-project="settings" aria-pressed="true"><img src="keys/settings.svg" alt="">Settings RU</button>
+            <button type="button" data-project="studio" aria-pressed="false"><img src="keys/studio.svg" alt="">Statusline Studio</button>
+            <button type="button" data-project="workbook" aria-pressed="false"><img src="keys/ledger.svg" alt="">XLSX Editor</button>
+            <button type="button" data-project="nav-lens" aria-pressed="false"><img src="keys/lens.svg" alt="">Nav Lens</button>
+          </div>
+        </div>
+        <div class="installer">
+          <h3 aria-live="polite"></h3>
+          <pre tabindex="0"><code></code></pre>
+          <p hidden>В Orca открой Plugins, найди XLSX Editor и нажми Install.</p>
+          <div class="links">
+            <button class="copy" type="button">Скопировать команды</button>
+            <a class="guide">Инструкция<i class="out"></i></a>
+          </div>
+          <small role="status"></small>
+        </div>
+      </div>
+      <a class="wrap onward" href="#about">Об авторе<i class="down"></i></a>
+    </section>
     <section id="about" tabindex="-1">
       <div class="wrap">
         <a class="keyring" href="#projects" aria-label="К клавишам проектов">
