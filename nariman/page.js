@@ -36,6 +36,13 @@
     const controls = section.querySelector('.choices');
     const buttons = [...controls.querySelectorAll('button')];
     const chapters = [...section.querySelectorAll('article')];
+    const onward = section.querySelector('.story-links .primary');
+    const step = document.createElement('button');
+    step.type = 'button';
+    step.className = 'primary step';
+    const label = document.createTextNode('');
+    step.append(label, onward.querySelector('svg').cloneNode(true));
+    onward.before(step);
     let index = 0;
     function show(i, focus=false) {
       controls.parentElement.style.setProperty('--from',index>i ? '-21px' : '21px');
@@ -45,13 +52,26 @@
         chapter.hidden = index !== j;
         buttons[j].setAttribute('aria-pressed',String(j===index));
       });
+      const next = i<chapters.length-1 ? chapters[i].dataset.next : '';
+      if (next) label.data = next;
+      step.hidden = !next;
+      onward.hidden = Boolean(next);
       if (focus) buttons[i].focus({preventScroll:true});
     }
     function select(i, focus) {
+      const onAction = !focus && (document.activeElement===step || document.activeElement===onward);
       audio?.click();
       show(i,focus);
-      if (Math.abs(section.getBoundingClientRect().top)>2) section.scrollIntoView({block:'start'});
+      const scrolled = Math.abs(section.getBoundingClientRect().top)>2;
+      if (scrolled) section.scrollIntoView({block:'start'});
       sync(true);
+      if (onAction) {
+        const shown = step.hidden ? onward : step;
+        const r = shown.getBoundingClientRect();
+        const shift = scrolled ? section.getBoundingClientRect().top : 0;
+        const visible = r.top-shift >= (crop ? sceneEdge : barHeight) && r.bottom-shift <= html.clientHeight;
+        (visible ? shown : buttons[index]).focus({preventScroll:true});
+      }
     }
     buttons.forEach((button,i) => {
       button.addEventListener('click',()=>select(i));
@@ -62,10 +82,13 @@
         select(target,true);
       });
     });
-    section.querySelectorAll('.next').forEach((link,i) => {
-      link.hidden = false;
-      link.addEventListener('click',()=>select(i+1,true));
-    });
+    // A real button walks through the chapters; the original link leaves the section.
+    step.addEventListener('click',()=>select(index+1));
+    for (const control of [step, onward]) {
+      control.addEventListener('keydown',e => {
+        if (e.repeat && e.key==='Enter') e.preventDefault();
+      });
+    }
     controls.hidden = false;
     show(0);
     return {get index(){return index;}, select};

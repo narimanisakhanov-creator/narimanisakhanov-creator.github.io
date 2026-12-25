@@ -41,7 +41,7 @@
     ];
     panel.innerHTML = `
       <h2>Проверки кафе</h2>
-      <p>Сравните число замечаний. Выберите кафе, где одно из них не попало в таблицу.</p>
+      <p>Сравни число замечаний. Выбери кафе, где одно из них не попало в таблицу.</p>
       <div class="demo-ledger" role="group" aria-label="Замечания за неделю">
         <div class="demo-line demo-columns" aria-hidden="true"><span>Кафе</span><span>Письмо</span><span>Таблица</span></div>
         ${checks.map(({name}) => `<button class="demo-line" type="button" aria-pressed="false"><span>${name}</span><span></span><span></span></button>`).join('')}
@@ -127,7 +127,7 @@
         if (active()) status.textContent = current.success;
       } catch {
         if (!active()) return;
-        status.textContent = 'Скопируйте выделенный текст вручную.';
+        status.textContent = 'Скопируй выделенный текст вручную.';
         selectText(current.text);
       } finally {
         button.removeAttribute('aria-busy');
@@ -159,7 +159,7 @@
       <label class="demo-field">Название магазина или его часть
         <input type="search" placeholder="Например, бер" autocomplete="off" spellcheck="false">
       </label>
-      <div class="demo-ledger" role="group" aria-label="Выберите магазин. Суммы в рублях за день">
+      <div class="demo-ledger" role="group" aria-label="Выбери магазин. Суммы в рублях за день">
         <div class="demo-line demo-columns" aria-hidden="true"><span>Магазин</span><span>Выручка, ₽</span><span>План, ₽</span></div>
         ${stores.map(([name, sales, plan], i) => `
           <label class="demo-line">
@@ -195,7 +195,7 @@
           if (radio.checked) selected = radio;
         }
       });
-      note.textContent = count ? `Найдено: ${count}. В Excel строка займёт три ячейки.` : 'Нет совпадений. Попробуйте «сос» или очистите поиск.';
+      note.textContent = count ? `Найдено: ${count}. В Excel строка займёт три ячейки.` : 'Нет совпадений. Попробуй «сос» или очисти поиск.';
       selectStore(selected || first);
     };
     search.oninput();

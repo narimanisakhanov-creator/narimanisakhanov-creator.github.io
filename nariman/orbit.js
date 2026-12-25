@@ -1,4 +1,4 @@
-// One bead per team. The folded shell, wave and cells are layouts, not locations or metrics.
+// A fixed set of beads. The folded shell, wave and cells are layouts, not locations or metrics.
 window.makeOrbit = function(T, scene, camera) {
   'use strict';
   const {sin,cos,PI:pi} = Math;

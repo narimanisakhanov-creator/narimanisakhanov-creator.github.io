@@ -303,7 +303,12 @@ window.makeLatte = function(T, scene, camera, box) {
     head.setAttribute('transform',`translate(${2*focus} ${4*focus}) rotate(${2.4*sin(clock*1.35)-1} 370 279)`);
     fingers.setAttribute('transform',`rotate(${-2.9*flowing-1.2*angle} 568 301)`);
   }
+  let pose='';
   function espresso(clock,cut,width,height) {
+    const next=`${clock}|${cut}|${width}|${height}`;
+    art.style.opacity=String(1-smooth(cut,.67,.85));
+    if(pose===next) return;
+    pose=next;
     const angle = 1-smooth(clock,.09,1.02)+smooth(clock,2.39,3.14);
     const flowing=smooth(clock,.99,1.18)*(1-smooth(clock,2.24,2.46));
     const level=smooth(clock,1.04,2.45);
@@ -316,7 +321,6 @@ window.makeLatte = function(T, scene, camera, box) {
     const offset=(height*(.5-.076/span)-center)*push;
     const slide=-.36*height/span*push;
     const enlarge=height/(span*120*scale);
-    art.style.opacity=String(1-smooth(cut,.67,.85));
     portrait.style.width=portrait.style.height=`${size}px`;
     portrait.style.transformOrigin='50% 76%';
     portrait.style.transform=`translate(${(width-size)*.5+slide}px,${(height-size)*.5+offset}px) scale(${1+(enlarge-1)*push})`;

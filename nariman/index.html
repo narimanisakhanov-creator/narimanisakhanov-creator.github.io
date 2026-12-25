@@ -6,25 +6,37 @@
   <meta name="theme-color" content="#171411">
   <title>От эспрессо до алгоритмов — Нариман Исаханов</title>
   <meta name="description" content="Мой путь от бариста ВкусВилла до работы с командами кафе. Зачем я езжу в магазины, где всё хорошо, и какие инструменты делаю для работы с данными.">
+  <link rel="canonical" href="https://narimanisakhanov-creator.github.io/nariman/">
+  <meta property="og:type" content="profile">
+  <meta property="og:url" content="https://narimanisakhanov-creator.github.io/nariman/">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="От эспрессо до алгоритмов — Нариман Исаханов">
+  <meta property="og:description" content="Начинал за кофейной стойкой ВкусВилла. Теперь помогаю командам кафе и пишу для них код.">
+  <meta property="og:image" content="https://narimanisakhanov-creator.github.io/nariman/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Зелёная кофемашина на деревянной стойке и заголовок «От эспрессо до алгоритмов»">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="nariman.webp">
   <link rel="preload" href="vendor/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/literata.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="cafe.webp" as="image">
-  <link rel="stylesheet" href="site.css?v=6">
+  <link rel="stylesheet" href="site.css?v=7">
   <link rel="stylesheet" href="demos.css">
   <script defer src="vendor/three.min.js"></script>
   <script defer src="machine.js"></script>
   <script defer src="orbit.js"></script>
   <script defer src="barista.js"></script>
   <script defer src="grip.js"></script>
-  <script defer src="latte.js?v=4"></script>
+  <script defer src="latte.js?v=5"></script>
   <script defer src="room.js"></script>
   <script defer src="stage.js?v=4"></script>
   <script defer src="sound.js?v=4"></script>
-  <script defer src="demos.js"></script>
+  <script defer src="demos.js?v=2"></script>
   <script defer src="postcard.js"></script>
   <script defer src="atmosphere.js?v=4"></script>
-  <script defer src="page.js?v=5"></script>
+  <script defer src="page.js?v=6"></script>
   <script defer src="count.js?v=1" data-endpoint="https://script.google.com/macros/s/AKfycbzAb2c0mztLbaZuB6tsBTWRq4NhrwkQp2NXUhcO73a956Hix4FHM8s3F_VXDRXypoVp/exec"></script>
 </head>
 <body id="top">
@@ -41,14 +53,15 @@
   </div>
   <header>
     <div class="bar wrap">
-      <a class="signature" href="#top" aria-label="Нариман Исаханов, к началу"><img width="48" height="48" src="portrait.webp" alt="">Нариман Исаханов</a>
+      <a class="signature" href="#top" aria-label="Нариман Исаханов, к началу"><img width="48" height="48" src="portrait.webp?v=2" alt="">Нариман Исаханов</a>
       <a class="to-cup inline" href="#about">Обо мне</a>
       <a class="to-cup inline" href="#projects">Проекты</a>
       <a class="to-cup inline" href="#latte">Латте-арт</a>
       <button id="sound" class="inline" type="button" role="switch" aria-checked="false" aria-label="Звук кофейни" title="Звук кофейни" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg><span>Звук</span>
       </button>
-      <a class="inline" href="https://github.com/narimanisakhanov-creator">GitHub<svg aria-hidden="true"><use href="#external"/></svg></a>
+      <a class="inline code-link" href="https://github.com/narimanisakhanov-creator">GitHub<svg aria-hidden="true"><use href="#external"/></svg></a>
+      <a class="inline write" href="https://t.me/isakhanov_n">Написать</a>
     </div>
   </header>
   <main class="wrap">
@@ -78,7 +91,7 @@
     <section id="about" aria-labelledby="morning" tabindex="-1">
       <div class="portrait">
         <div class="halo" aria-hidden="true"></div>
-        <img src="portrait.webp" width="640" height="640" alt="Нариман Исаханов с микрофоном">
+        <img src="portrait.webp?v=2" width="640" height="640" alt="Нариман Исаханов с микрофоном">
         <span aria-hidden="true">Нариман Исаханов</span>
       </div>
       <div class="copy">
@@ -96,20 +109,18 @@
           <button type="button" aria-pressed="false" aria-controls="code">Код</button>
         </div>
         <div aria-live="polite" aria-atomic="true" class="chapters">
-          <article id="coffee">
+          <article id="coffee" data-next="Дальше: команда">
             <h2>Я тоже стоял за стойкой</h2>
             <p>Первые восемь месяцев во ВкусВилле я варил кофе. Потом стал старшим продавцом, тренером, а ещё два года провёл в Школе бариста.</p>
             <p>Когда я уходил из Школы, обучил стажёра Витю. Потом прихожу в гости, а Витя уже менеджер. Теперь мне самому интересно, чему там учат.</p>
-            <button type="button" class="next inline" hidden>Как я работаю с командой<svg aria-hidden="true"><use href="#arrow"/></svg></button>
           </article>
-          <article id="people">
+          <article id="people" data-next="Дальше: код">
             <h2>Заехать, чтобы похвалить</h2>
             <p>Легко запомнить, куда нужно срочно ехать и что исправлять. А как быть с теми, у кого всё в порядке?</p>
             <div class="photo-line">
               <button type="button" class="photos" aria-label="Сменить фото награждения" disabled><img src="award.webp" width="476" height="476" alt="Вручаем грамоту. Фото из интервью ВнутриВВ"><img src="team.webp" width="476" height="395" alt="Вручаем кубок и грамоту в магазине. Фото из интервью ВнутриВВ"></button>
               <p>К ним тоже приезжаю. Иногда с кубком за продажи авторских напитков. А иногда просто сказать ребятам, что заметил их работу.</p>
             </div>
-            <button type="button" class="next inline" hidden>Зачем я пишу код<svg aria-hidden="true"><use href="#arrow"/></svg></button>
           </article>
           <article id="code">
             <h2>Одна строчка в письме</h2>
@@ -131,19 +142,17 @@
           <button type="button" aria-pressed="false" aria-controls="editor">Excel</button>
         </div>
         <div aria-live="polite" aria-atomic="true" class="chapters">
-          <article id="network">
-            <h2><strong>115</strong> магазинов</h2>
-            <p>За каждой точкой — команда кафе, которой я помогал в Москве и Подмосковье в августе 2025 года.</p>
+          <article id="network" data-next="Дальше: дашборд">
+            <h2><strong>200+</strong> магазинов</h2>
+            <p>За этой цифрой команды кафе, которым я помогаю в Москве и Подмосковье.</p>
             <p>Кому-то нужен второй питчер. У кого-то не получается молочная пенка. Как не потерять ни один такой разговор?</p>
             <button type="button" class="inline demo-link" data-demo="assistant" aria-haspopup="dialog" hidden>Из сообщения в задачу для ИИ<svg aria-hidden="true"><use href="#external"/></svg></button>
             <button class="inline still-story" type="button" data-story="bean" aria-haspopup="dialog" hidden>История о кубке</button>
-            <button type="button" class="next inline" hidden>От разговора к данным<svg aria-hidden="true"><use href="#arrow"/></svg></button>
           </article>
-          <article id="dashboard">
+          <article id="dashboard" data-next="Дальше: Excel">
             <h2>Проверки кафе</h2>
             <p>У меня есть отчёт за неделю и письма по отдельным магазинам. В дашборде я собираю замечания вместе, чтобы видеть, что осталось исправить.</p>
             <button type="button" class="inline demo-link" data-demo="audit" aria-haspopup="dialog" hidden>Сверить письмо с отчётом<svg aria-hidden="true"><use href="#external"/></svg></button>
-            <button type="button" class="next inline" hidden>Как я работаю с Excel<svg aria-hidden="true"><use href="#arrow"/></svg></button>
           </article>
           <article id="editor">
             <h2 lang="en">XLSX Editor</h2>
@@ -183,6 +192,15 @@
         <small id="souvenir-count" role="status" aria-atomic="true"></small>
       </div>
     </section>
+    <footer id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Напиши мне</h2>
+      <p>Поговорим о кафе, таблицах или коде.</p>
+      <div class="links">
+        <a class="primary" href="https://t.me/isakhanov_n">Telegram<svg aria-hidden="true"><use href="#external"/></svg></a>
+        <a class="inline" href="https://github.com/narimanisakhanov-creator">GitHub<svg aria-hidden="true"><use href="#external"/></svg></a>
+        <a class="inline" href="https://narimanisakhanov-creator.github.io/">Все проекты<svg aria-hidden="true"><use href="#external"/></svg></a>
+      </div>
+    </footer>
   </main>
   <dialog id="memory" aria-labelledby="memory-title">
     <button class="close-dialog" type="button" aria-label="Закрыть историю" autofocus><svg aria-hidden="true"><use href="#cross"/></svg></button>
